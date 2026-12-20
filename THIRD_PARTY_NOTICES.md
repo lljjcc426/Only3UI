@@ -12,6 +12,8 @@ Only3UI incorporates and adapts MIT-licensed optical rendering modules from the 
   - `src/core/glass-layer.tsx` (base glass host layer, `GlassSwap`, `GlassReveal`, `GlassStyles`)
   - `src/core/glass-lens.tsx` (travelling lens for segmented controls)
   - `src/core/glass-counter.tsx` (drum rolling numeric counter)
+  - `src/core/glass-slide-to-confirm.tsx` (WebGL2 velocity-stretch slide-to-confirm lens track)
+  - `src/core/glass-badge.tsx` (WebGL2 refractive flowing-text badge)
   - `src/core/controls/*` (dedicated WebGL2 control runtime, spring physics, refraction map & tokens)
 
 ## 2. `@samasante/liquid-glass` (`samasante/liquid-glass`)

@@ -13,6 +13,7 @@ export interface GlassCardProps extends HTMLAttributes<HTMLDivElement> {
   live?: boolean
   optics?: GlassOptics
   radius?: number
+  contentClassName?: string
 }
 
 /**
@@ -29,6 +30,7 @@ export function GlassCard({
   optics,
   radius = 24,
   className,
+  contentClassName,
   style,
   ...rest
 }: GlassCardProps) {
@@ -61,7 +63,7 @@ export function GlassCard({
           svgRadius={radius}
         />
       )}
-      <div className="relative z-10 h-full w-full">{children}</div>
+      <div className={cn('relative z-10 h-full w-full', contentClassName)}>{children}</div>
     </div>
   )
 }

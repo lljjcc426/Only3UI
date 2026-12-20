@@ -6,22 +6,26 @@
 
 ## 核心内容
 
-1. **AI4Paper 工作台重构预览（`src/app/ai4paper/`）**
-   - 浮动液态玻璃侧栏：文件夹、论文项目分组、置顶/分叉/归档/未读标识、实时搜索、模型状态指示点。
-   - 对话与流式处理过程：可折叠「处理过程」卡片（耗时、首段文字延迟、检索步骤、缓存命中率、token 统计）、离线 KaTeX 公式渲染、可点击论文页码引文芯片（`P1 第6页` / `P2 第5页`）。
-   - 浮动玻璃输入坞（Composer）：`@会话` 跨会话授权引用芯片、论文附件卡、公式/符号引用卡片、拖放接收区、模型与推理强度菜单、联网策略切换、圆形 `GlassContextRing` 上下文窗口仪表环。
-   - 克制的阅读器表面：正文保持实底高对比排版，顶部悬浮渐进模糊工具栏；支持 `PDF` / `重排` / `双语`（灰色点线中文）/ `译文` 四档拖拽滑镜切换、PDF 框选截屏引用、图内中文标注开关、双语数据表、可点击/拖动的公式与单个符号、可选 SVG SDF 折射放大镜。
-   - 书库与模型设置面板：网格/列表切换、排序、搜索、`PDF / AI 重排 / AI 翻译` 版本徽章；ChatGPT Codex CLI 与多供应商 API 设置弹窗、`工具与记忆` 跨会话隔离开关与连接测试液滴按钮。
+默认首页直接进入 **液态玻璃动效组件素材库**，所有 AI4Paper 页面均由该素材库中的组件拆分构建并支持单独预览：
 
-2. **可复用 Liquid Glass 组件素材库（`src/components/`）**
-   - `Only3GlassLayer`：统一桥接三层渲染引擎（WebGL2 / SVG SDF / 系统材质）
-   - `GlassButton`、`GlassButtonGroup`、`GlassActionButton`（异步液滴合并）
-   - `GlassSegments`（弹性拖拽折射透镜切换器）
-   - `GlassCard`、`GlassPanel`、`GlassBadge`、`GlassShortcut`
-   - `GlassInput`、`GlassSearchInput`（清除按钮与抖动校验）
-   - `GlassSwitch`、`GlassSlider`（独立 WebGL2 透镜运行时 + `GlassCounter` 鼓轮计数）
-   - `GlassCheckbox`、`GlassPopover`、`GlassMenu`、`GlassDialog`、`GlassToastProvider`
-   - `GlassContextRing`、`GlassSvgLens`（零快照实时 DOM SDF 放大镜）
+1. **液态玻璃动效 UI 组件素材库（`src/components/` & `src/app/gallery/`，默认入口）**
+   - 按 6 大分类浏览与复制用法：`按钮与操作`、`导航与切换`、`表单与输入`、`卡片与容器`、`浮层与反馈`、`动效与光学`。
+   - **按钮与操作**：`GlassButton`（6 变体 + 按压光闪 + 弹性拉伸 + loading）、`GlassActionButton`（异步液滴合并）、`GlassSlideToConfirm`（WebGL2 速度拉伸滑动确认轨道，带高光扫过与弹簧回弹）、`GlassButtonGroup`（共享玻璃主体工具栏）。
+   - **导航与切换**：`GlassSegments`（固定轨道拖拽折射透镜）、`GlassTabs`（胶囊透镜 / 滑动下划线双模式）、`GlassDock`（macOS 悬停弹簧放大坞）。
+   - **表单与输入**：`GlassInput` / `GlassSearchInput`（清除按钮与抖动校验）、`GlassSelect`（弹性展开下拉菜单）、`GlassSwitch`、`GlassSlider`（独立 WebGL2 透镜运行时 + `GlassCounter` 鼓轮计数）、`GlassStepper`、`GlassCheckbox`。
+   - **卡片与容器**：`GlassCard`、`GlassPanel`、`GlassAccordion`（玻璃瓦片分离展开 + 模糊转清晰）、`GlassCarousel`（卡片转盘缩放淡出）、`GlassSplitPane`（可拖拽分栏分隔条）、`GlassDrawer`（侧滑检查器抽屉）。
+   - **浮层与反馈**：`GlassPopover`、`GlassMenu`、`GlassTooltip`、`GlassDialog`、`GlassToastProvider`、`GlassContextRing`、`GlassProgress`（确定/流光进度条）、`GlassBadge`、`GlassRefractiveBadge`（WebGL2 折射徽章）、`GlassChip`、`GlassAvatar`。
+   - **动效与光学**：`GlassSwap`（逐字模糊切换）、`o3-text-shimmer`（扫光文字）、`GlassSvgLens`（零快照实时 DOM SDF 放大镜）。
+
+2. **AI4Paper 拆分模块预览（`src/app/ai4paper/AI4PaperDecomposed.tsx`）**
+   - 直接复用上述 Only3UI 组件，支持单独预览每一部分，也可切到「完整工作台」查看组合效果：
+     - 侧栏与项目树（`SidebarRail`）
+     - 对话与思考流（`ChatPane` + `GlassAccordion` + `GlassProgress` + 离线 KaTeX）
+     - 浮动输入坞（`ComposerBar` + `GlassChip` + `GlassContextRing`）
+     - 阅读器与引文条（`ReaderPane` + 粘性毛玻璃栏 + `GlassSvgLens`）
+     - 书库与卡片（`LibrarySheet`）
+     - 模型设置弹窗（`SettingsSheet` + `GlassDialog` + `GlassSwitch` + `GlassActionButton`）
+     - 完整工作台组合（`AI4PaperShell`）
 
 3. **光学实验室与三层 Design Tokens（`tokens/` & `src/app/lab/`）**
    - 单一真源 `tokens/tokens.json`，通过 `npm run tokens` 自动生成：

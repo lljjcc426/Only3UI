@@ -113,7 +113,7 @@ export function SidebarRail({
   const isNewChatActive = activeShelf === null && conversations.find((c) => c.id === activeChatId)?.messages.length === 0
 
   return (
-    <GlassCard preset="chrome" radius={20} blur={16} tint={0.62} className="flex h-full w-full flex-col overflow-hidden">
+    <GlassCard preset="chrome" radius={20} blur={16} tint={0.62} className="h-full w-full overflow-hidden" contentClassName="flex min-h-0 flex-col">
       {/* Brand header (room for traffic lights handled by parent chrome bar) */}
       <div className="flex items-center gap-2 px-4 pt-3.5 pb-2.5">
         <Only3Mark size={24} className="shrink-0 drop-shadow-[0_2px_6px_rgba(31,95,224,0.28)]" />
@@ -148,7 +148,13 @@ export function SidebarRail({
       </div>
 
       {/* Scrollable projects & folders */}
-      <div className="o3-scroll mt-2 flex-1 overflow-y-auto px-2.5 pb-2">
+      <div
+        className="o3-scroll mt-2 flex-1 overflow-y-auto px-2.5 pb-4"
+        style={{
+          maskImage: 'linear-gradient(to bottom, black 92%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, black 92%, transparent 100%)',
+        }}
+      >
         <div className="flex items-center justify-between px-2 pt-2 pb-1 text-[11px] font-semibold text-[var(--o3-ink-muted)]">
           <span>文件夹</span>
           <button
