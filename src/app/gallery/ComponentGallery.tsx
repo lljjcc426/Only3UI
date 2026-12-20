@@ -71,6 +71,7 @@ import {
   useGlassToast,
 } from '@/components'
 import { cn } from '@/lib/cn'
+import { buildExpandedStages } from './ExpandedStages'
 
 type CategoryId = 'all' | 'buttons' | 'navigation' | 'inputs' | 'surfaces' | 'widgets' | 'overlays' | 'motion'
 
@@ -185,7 +186,7 @@ export function ComponentGallery() {
       verb: 'Merge',
       title: 'GlassActionButton',
       swift: 'Async Droplet Action Pill',
-      desc: '异步操作按钮，执行期间尾部液滴平滑融入主体并显示状态图标，完成后弹性复原。',
+      desc: '已融合原版 WebGL2 液滴合并引擎与逐字模糊切换，执行期间液滴平滑融入主体，可选 sweep 全屏波纹转场。',
       snippet: `<GlassActionButton idleLabel="立即部署" loadingLabel="部署中…" successLabel="已完成" onAction={run} />`,
       backdrop: 'alpine',
       render: () => (
@@ -224,6 +225,7 @@ export function ComponentGallery() {
             pendingLabel="执行中…"
             successLabel="已确认"
             fillClassName="bg-[#007AFF] text-white"
+            className="text-[#1D1D1F]/80 dark:text-white/85"
             onConfirm={() => new Promise((r) => window.setTimeout(r, 700))}
           >
             滑动确认发布
@@ -508,7 +510,7 @@ export function ComponentGallery() {
       verb: 'Browse',
       title: 'GlassCarousel',
       swift: 'Glass Card Reel',
-      desc: '半透明磨砂卡片转盘，当前卡片居中放大，左右邻近卡片以 1px 镜面边与柔化阴影自然衔接。',
+      desc: '已融合原版弹簧物理、两侧景深失焦模糊（bend/fade）与玻璃指示点 bar，支持拖拽轻拂与键盘切换。',
       snippet: `<GlassCarousel items={slides} />`,
       backdrop: 'ocean',
       render: () => (
@@ -564,7 +566,7 @@ export function ComponentGallery() {
       verb: 'Part',
       title: 'GlassAccordion',
       swift: 'Parting Glass Tiles',
-      desc: '展开时玻璃瓦片相互推开、圆角增大，内容从轻微模糊弹性展开至清晰。',
+      desc: '已融合原版 WebGL2 分离瓦片手风琴：展开时瓦片相互推开、圆角增大，内容从模糊弹性展开至清晰。',
       snippet: `<GlassAccordion items={items} defaultOpenIds={['1']} />`,
       backdrop: 'forest',
       render: () => (
@@ -640,7 +642,7 @@ export function ComponentGallery() {
       verb: 'Spin',
       title: 'GlassDateReel',
       swift: 'Wheel Date/Time Picker',
-      desc: '滚轮时间选择器，带惯性磁吸（scroll-snap）与中央磨砂透镜选择带。',
+      desc: '已融合原版惯性滚轮选择器（支持橡皮筋越界拉伸与 UI SDK 控制器）。',
       snippet: `<GlassDateReel hour={time.hour} minute={time.minute} onChange={setTime} />`,
       backdrop: 'alpine',
       render: () => (
@@ -921,6 +923,7 @@ export function ComponentGallery() {
         </GlassSvgLens>
       ),
     },
+    ...buildExpandedStages(push),
   ]
 
   const filtered = cat === 'all' ? stages : stages.filter((s) => s.category === cat)
@@ -973,8 +976,8 @@ export function ComponentGallery() {
               <h1 className="mt-1.5 mb-0 text-[26px] leading-[1.2] font-semibold tracking-[-0.03em] text-[var(--o3-ink)]">
                 液态玻璃动效 UI 组件素材库
               </h1>
-              <p className="mt-1 mb-0 max-w-[700px] text-[13px] leading-[1.6] text-[var(--o3-ink-muted)]">
-                采用苹果原生中性灰阶与系统语义色（#007AFF / #34C759 / #FF9500 / #FF3B30），覆盖按钮、导航、表单、空间卡片、通用小组件、命令面板与动效原语。可在任何 React 项目中独立复用。
+              <p className="mt-1 mb-0 max-w-[760px] text-[13px] leading-[1.6] text-[var(--o3-ink-muted)]">
+                已融合 <code className="font-mono text-[11.5px]">bilalgursen/liquid-glass</code>、<code className="font-mono text-[11.5px]">samasante/liquid-glass</code> 与 <code className="font-mono text-[11.5px]">rdev/liquid-glass-react</code> 的原版物理引擎与动效，统一采用苹果原生中性灰阶与系统语义色（#007AFF / #34C759 / #FF9500 / #FF3B30），新增天气、统计、日历、控制中心、通知堆叠、定价与分页等通用素材。
               </p>
             </div>
             <div className="flex flex-wrap gap-1.5">

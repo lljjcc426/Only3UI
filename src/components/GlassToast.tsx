@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
-import { CheckCircle2, Info, Loader2, X, AlertTriangle } from 'lucide-react'
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { AlertTriangle, CheckCircle2, Info, Loader2, X } from 'lucide-react'
+import { GlassToaster, createToaster } from '@/vendor/liquid-glass/glass-toast'
 import { GlassCard } from './GlassCard'
 import { useOnly3UI } from '@/core/provider'
 import { cn } from '@/lib/cn'
@@ -22,79 +23,114 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | null>(null)
 
 /**
- * GlassToastProvider (Arrive) — stacked floating Liquid Glass notifications modeled after
- * macOS Notification Center cards with subtle frosted rise and quick dismiss.
+ * GlassToastProvider (Arrive / Gather) — fused with bilalgursen/liquid-glass GlassToaster
+ * (page-lean gatherPage ripple + stacked expandable deck). Automatically switches to crisp
+ * high-contrast solid cards when reducedTransparency is active.
  */
 export function GlassToastProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<ToastItem[]>([])
-  const { reducedMotion } = useOnly3UI()
+  const { reducedTransparency, reducedMotion } = useOnly3UI()
+  const [toaster] = useState(() => createToaster())
+  const [fallbackItems, setFallbackItems] = useState<ToastItem[]>([])
 
-  const dismiss = useCallback((id: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== id))
+  const dismissFallback = useCallback((id: string) => {
+    setFallbackItems((prev) => prev.filter((item) => item.id !== id))
   }, [])
 
-  const push = useCallback(
-    (toast: Omit<ToastItem, 'id'>, durationMs = 3400) => {
-      const id = `o3-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
-      setItems((prev) => [{ ...toast, id }, ...prev].slice(0, 4))
-      if (toast.kind !== 'loading' && durationMs > 0) {
-        window.setTimeout(() => dismiss(id), durationMs)
-      }
-      return id
+  const dismiss = useCallback(
+    (id: string) => {
+      toaster.dismiss(id)
+      dismissFallback(id)
     },
-    [dismiss],
+    [toaster, dismissFallback],
   )
 
-  const clear = useCallback(() => setItems([]), [])
+  const push = useCallback(
+    (item: Omit<ToastItem, 'id'>, durationMs = 3800) => {
+      if (reducedTransparency) {
+        const id = `o3-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+        setFallbackItems((prev) => [{ ...item, id }, ...prev].slice(0, 4))
+        if (item.kind !== 'loading' && durationMs > 0) {
+          window.setTimeout(() => dismissFallback(id), durationMs)
+        }
+        return id
+      }
+      const type =
+        item.kind === 'success' ? 'success' : item.kind === 'warning' ? 'warning' : item.kind === 'loading' ? 'loading' : 'info'
+      return String(
+        toaster(item.title, {
+          description: item.description,
+          type,
+          duration: item.kind === 'loading' ? 12000 : durationMs,
+        }),
+      )
+    },
+    [reducedTransparency, toaster, dismissFallback],
+  )
+
+  const clear = useCallback(() => {
+    toaster.dismiss()
+    setFallbackItems([])
+  }, [toaster])
+
+  const value = useMemo(() => ({ push, dismiss, clear }), [push, dismiss, clear])
 
   return (
-    <ToastContext.Provider value={{ push, dismiss, clear }}>
+    <ToastContext.Provider value={value}>
       {children}
-      <div
-        aria-live="polite"
-        className="pointer-events-none fixed right-5 bottom-5 z-[120] flex w-[320px] flex-col gap-2"
-      >
-        {items.map((item) => {
-          const icon =
-            item.kind === 'success' ? (
-              <CheckCircle2 className="size-4 text-emerald-500" />
-            ) : item.kind === 'warning' ? (
-              <AlertTriangle className="size-4 text-amber-500" />
-            ) : item.kind === 'loading' ? (
-              <Loader2 className="size-4 animate-spin text-[var(--o3-accent)]" />
-            ) : (
-              <Info className="size-4 text-[var(--o3-accent)]" />
-            )
-          return (
-            <div
-              key={item.id}
-              className={cn('pointer-events-auto', !reducedMotion && 'o3-toast-in')}
-            >
-              <GlassCard preset="popover" radius={16} blur={14} className="px-3.5 py-2.5">
-                <div className="flex items-start gap-2.5">
-                  <span className="mt-0.5 shrink-0">{icon}</span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[12.5px] font-semibold text-[var(--o3-ink)]">{item.title}</div>
-                    {item.description && (
-                      <div className="mt-0.5 text-[11.5px] leading-[1.4] text-[var(--o3-ink-muted)]">
-                        {item.description}
-                      </div>
-                    )}
+      {!reducedTransparency ? (
+        <GlassToaster
+          toaster={toaster}
+          title="通知"
+          labels={{ less: '收起', clear: '清除' }}
+          gather={!reducedMotion}
+          side="top"
+          align="end"
+          offset={16}
+        />
+      ) : (
+        <div
+          aria-live="polite"
+          className="pointer-events-none fixed right-5 bottom-5 z-[120] flex w-[320px] flex-col gap-2"
+        >
+          {fallbackItems.map((item) => {
+            const icon =
+              item.kind === 'success' ? (
+                <CheckCircle2 className="size-4 text-[#34C759]" />
+              ) : item.kind === 'warning' ? (
+                <AlertTriangle className="size-4 text-[#FF9500]" />
+              ) : item.kind === 'loading' ? (
+                <Loader2 className="size-4 animate-spin text-[var(--o3-accent)]" />
+              ) : (
+                <Info className="size-4 text-[var(--o3-accent)]" />
+              )
+            return (
+              <div key={item.id} className={cn('pointer-events-auto')}>
+                <GlassCard preset="popover" radius={16} blur={14} className="px-3.5 py-2.5">
+                  <div className="flex items-start gap-2.5">
+                    <span className="mt-0.5 shrink-0">{icon}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[12.5px] font-semibold text-[var(--o3-ink)]">{item.title}</div>
+                      {item.description && (
+                        <div className="mt-0.5 text-[11.5px] leading-[1.4] text-[var(--o3-ink-muted)]">
+                          {item.description}
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="关闭通知"
+                      onClick={() => dismissFallback(item.id)}
+                      className="cursor-pointer rounded-full p-1 text-[var(--o3-ink-muted)] hover:bg-black/[0.06] hover:text-[var(--o3-ink)] dark:hover:bg-white/[0.12]"
+                    >
+                      <X className="size-3.5" />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    aria-label="关闭通知"
-                    onClick={() => dismiss(item.id)}
-                    className="cursor-pointer rounded-full p-1 text-slate-500 hover:bg-black/[0.06] hover:text-[var(--o3-ink)] dark:text-slate-300/80 dark:hover:bg-white/[0.12] dark:hover:text-white"
-                  >
-                    <X className="size-3.5" />
-                  </button>
-                </div>
-              </GlassCard>
-            </div>
-          )
-        })}
-      </div>
+                </GlassCard>
+              </div>
+            )
+          })}
+        </div>
+      )}
     </ToastContext.Provider>
   )
 }

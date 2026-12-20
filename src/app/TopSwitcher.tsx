@@ -23,7 +23,7 @@ export function TopSwitcher({ tab, onTabChange }: { tab: AppTab; onTabChange: (t
         onValueChange={onTabChange}
         options={[
           { value: 'library', label: '组件素材库', icon: <Layers className="size-3.5" /> },
-          { value: 'upstream', label: '开源原版库', icon: <Package className="size-3.5" /> },
+          { value: 'upstream', label: '原版对照', icon: <Package className="size-3.5" /> },
           { value: 'workspace', label: 'AI4Paper 拆分预览', icon: <Sparkles className="size-3.5" /> },
           { value: 'lab', label: '光学实验室', icon: <SlidersHorizontal className="size-3.5" /> },
         ]}
