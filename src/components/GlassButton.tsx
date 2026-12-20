@@ -82,7 +82,7 @@ export const GlassButton = forwardRef<HTMLButtonElement, GlassButtonProps>(funct
       className={cn(
         'relative inline-flex shrink-0 cursor-pointer items-center justify-center font-medium whitespace-nowrap select-none outline-none [&_svg]:shrink-0',
         'focus-visible:ring-2 focus-visible:ring-[var(--o3-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent',
-        'disabled:cursor-not-allowed disabled:opacity-45',
+        loading ? 'cursor-wait opacity-92' : 'disabled:cursor-not-allowed disabled:opacity-45',
         !reducedMotion && 'transition-[transform,background-color,box-shadow,opacity] duration-150 active:scale-[0.965]',
         corners,
         SIZE_CLASSES[size],

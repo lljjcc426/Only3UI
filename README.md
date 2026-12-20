@@ -1,29 +1,46 @@
 # Only3UI
 
-面向 macOS / iOS 风格的通用 **Liquid Glass 动效 UI 组件素材库**，采用苹果原生中性灰阶与系统语义色（`#007AFF` / `#34C759` / `#FF9500` / `#FF3B30`），不局限于单一项目，可复用于任意 React 应用。仓库同时包含基于该组件库拆分的 **[AI4Paper](https://github.com/lljjcc426/ai4paper)** 桌面端模块预览。
+面向 macOS / iOS 风格的通用 **Liquid Glass 动效 UI 组件素材库**，采用苹果原生中性灰阶与系统语义色（`#007AFF` / `#34C759` / `#FF9500` / `#FF3B30`），不局限于单一项目，可复用于任意 React 应用。仓库同时包含 **3 套完整迁入的 MIT 开源液态玻璃组件库（`src/vendor/`）**，以及基于 Only3UI 封装组件拆分的 **[AI4Paper](https://github.com/lljjcc426/ai4paper)** 桌面端模块预览。
 
 > 本仓库完全独立构建与维护，未修改 `lljjcc426/ai4paper` 原仓库或本机代码。
 
-## 组件素材库（默认首页，`src/components/`）
+## 视图结构
 
-按 **7 大分类** 组织，共 **26 组交互展台**，覆盖常用控件、通用小组件、浮层与动效原语：
+1. **组件素材库（默认首页，`src/components/`）**：按 7 大分类组织，共 26 组 Only3UI 封装交互展台，接入统一主题、无障碍「减少透明度 / 减弱动态」开关与苹果原生色板。
+2. **开源原版库（`src/app/upstream/` & `src/vendor/`）**：原样迁入 3 个 MIT 开源项目并保留许可证文件，共 **22 组交互展台**：
+   - **`bilalgursen/liquid-glass`**（41 文件，[docs](https://liquidglass.onemorethink.dev/docs)）：`GlassButton`、`GlassActionButton`（含 `sweepPage` 波纹）、`GlassTabs`、`GlassCounter`、`GlassSlideToConfirm`、`GlassCard`（live 折射）、`GlassButtonGroup`、`GlassBadge`、`GlassDropdownMenu`、`GlassPopover`、`GlassMenu`（含子菜单）、`GlassSelect`、`GlassDialog` / `createConfirm`、`GlassToaster`（含 `gatherPage` 涟漪）、`GlassInput` / `GlassInputError`、`GlassSearch`（多分类液滴分裂与异步层）、`GlassAccordion`（tiles）、`GlassDateReel`、`GlassCarousel`、`controls/`（`Switch`、`RangeSlider`、`Checkbox`）。
+   - **`samasante/liquid-glass`**：零依赖 SVG SDF `Glass`（`refract` 面板与 `glassValue` 无重渲染放大镜），附带 WebGL 视频/Canvas 透镜引擎。
+   - **`rdev/liquid-glass-react`**：`LiquidGlass`（`standard` / `polar` / `prominent` / `shader` 四种模式、鼠标弹性位移与边缘色差）。
+3. **AI4Paper 拆分预览（`src/app/ai4paper/`）**：复用 Only3UI 组件拆分为 6 个独立模块预览与完整工作台。
+4. **光学实验室（`src/app/lab/`）**：实时调节折射强度、边缘倒角、雾化模糊与色散等参数。
 
-- **按钮与操作**：`GlassButton`（6 种变体 + 按压光闪 + 弹性拖拽 pull + loading）、`GlassActionButton`（异步液滴合并）、`GlassSlideToConfirm`（WebGL2 速度拉伸滑轨 + 弹簧回弹）、`GlassButtonGroup`（共享玻璃主体工具栏）
-- **导航与切换**：`GlassSegments`（拖拽折射透镜）、`GlassTabs`（胶囊透镜 / 下划线双模式）、`GlassBreadcrumb`（Finder 风格路径胶囊）、`GlassDock`（macOS 悬停放大坞）
-- **表单与输入**：`GlassInput` / `GlassSearchInput`（清除按钮与抖动校验）、`GlassOtpInput`（6 位验证码输入，支持粘贴与自动跳转）、`GlassColorPalette`（Apple 系统强调色盘）、`GlassSelect`（弹性展开选择器）、`GlassSwitch`、`GlassSlider`（独立 WebGL2 透镜运行时 + `GlassCounter` 鼓轮滚数）、`GlassStepper`、`GlassCheckbox`
-- **卡片与容器**：`GlassCard`（WebGL2 弯曲斜边折射 + `forceMaterial` 原生实时模糊，保留持久 1px 镜面高光环与多层阴影）、`GlassCarousel`（半透明转盘卡片）、`GlassAccordion`（分离展开与模糊转清晰）、`GlassSplitPane`（可拖拽分栏分隔条）、`GlassDrawer`（实时模糊侧滑检查器抽屉）
-- **通用小组件**：`GlassMediaPlayer`（控制中心播放卡片）、`GlassDateReel`（惯性滚轮时间选择器）、`GlassSkeleton` / `GlassSkeletonCard`（中性磨砂骨架屏）、`GlassFloatingBar`（多选上下文底部悬浮条）
-- **浮层与反馈**：`GlassCommandPalette`（支持 `⌘K` 的 Spotlight 命令面板）、`GlassPopover`、`GlassMenu`、`GlassTooltip`、`GlassDialog`、`GlassToastProvider`、`GlassAlertBanner`（内联语义提示横幅）、`GlassProgress`、`GlassContextRing`、`GlassBadge`、`GlassRefractiveBadge`（流动折射字幕徽章）、`GlassChip`、`GlassAvatar`
-- **动效与光学**：`GlassTiltCard`（3D 透视倾角 + 光标追踪镜面高光）、`GlassSwap`（逐字模糊切换）、`o3-stagger-in`（阶梯弹性入场重播）、`o3-text-shimmer`（扫光文字）、`GlassSvgLens`（实时 DOM SDF 放大镜）
+## 组件素材库清单（`src/components/`）
 
-## AI4Paper 拆分预览（`src/app/ai4paper/`）
+- **按钮与操作**：`GlassButton`、`GlassActionButton`、`GlassSlideToConfirm`、`GlassButtonGroup`
+- **导航与切换**：`GlassSegments`、`GlassTabs`、`GlassBreadcrumb`、`GlassDock`
+- **表单与输入**：`GlassInput` / `GlassSearchInput`、`GlassOtpInput`、`GlassColorPalette`、`GlassSelect`、`GlassSwitch`、`GlassSlider`（含 `GlassCounter`）、`GlassStepper`、`GlassCheckbox`
+- **卡片与容器**：`GlassCard`、`GlassCarousel`、`GlassAccordion`、`GlassSplitPane`、`GlassDrawer`
+- **通用小组件**：`GlassMediaPlayer`、`GlassDateReel`、`GlassSkeleton` / `GlassSkeletonCard`、`GlassFloatingBar`
+- **浮层与反馈**：`GlassCommandPalette`（`⌘K`）、`GlassPopover`、`GlassMenu`、`GlassTooltip`、`GlassDialog`、`GlassToastProvider`、`GlassAlertBanner`、`GlassProgress`、`GlassContextRing`、`GlassBadge`、`GlassRefractiveBadge`、`GlassChip`、`GlassAvatar`
+- **动效与光学**：`GlassTiltCard`、`GlassSwap`、`o3-stagger-in`、`o3-text-shimmer`、`GlassSvgLens`
 
-直接复用上述组件，拆分为可单独预览的 6 个模块与完整工作台：侧栏与项目树、对话与思考流、浮动输入坞、阅读器与引文条、书库与卡片、模型设置弹窗、完整工作台。
+## 目录布局
 
-## 光学与色彩体系（`tokens/` & `src/app/lab/`）
-
-- 单一真源 `tokens/tokens.json` 经 `npm run tokens` 自动生成 `tokens/tokens.css` 与 `tokens/only3ui-swiftui.swift`。
-- 浅色基底 `#F5F5F7`、深色石墨 `#141416` / `#1C1C1E`、主强调色 `#007AFF` / `#0A84FF`，减少透明度与减弱动态效果均内置明确回退。
+```text
+src/
+  core/              # Only3UI 封装的 WebGL2 / SVG 折射核心与无障碍层
+  components/        # Only3UI 通用液态玻璃组件（统一 Apple 原生色板与 tokens）
+  vendor/
+    liquid-glass/              # bilalgursen/liquid-glass 原样源码 + LICENSE
+    samasante-liquid-glass/    # samasante/liquid-glass 原样源码 + LICENSE
+    rdev-liquid-glass/         # rdev/liquid-glass-react 原样源码 + LICENSE
+  app/
+    gallery/         # 组件素材库展台
+    upstream/        # 开源原版库展台（22 组交互演示 + 按仓库筛选）
+    ai4paper/        # AI4Paper 拆分预览与工作台
+    lab/             # 光学实验室
+tokens/              # tokens.json -> npm run tokens 生成 CSS / SwiftUI / WebView
+```
 
 ## 快速运行
 
@@ -37,8 +54,9 @@ npm run build
 
 详见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
 
-- **[bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)**（MIT）：WebGL2 折射渲染器、弹簧物理、`GlassLayer`、`GlassLens`、`GlassCounter`、`GlassSlideToConfirm`、`GlassBadge` 及控件运行时。
-- **[samasante/liquid-glass](https://github.com/samasante/liquid-glass)**（MIT）：圆角矩形 SDF `<feDisplacementMap>` 置换贴图生成器。
+- **[bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)**（MIT，含 glimm / Distortion Waves / glisse 上游致谢）
+- **[samasante/liquid-glass](https://github.com/samasante/liquid-glass)**（MIT）
+- **[rdev/liquid-glass-react](https://github.com/rdev/liquid-glass-react)**（MIT）
 
 ## License
 

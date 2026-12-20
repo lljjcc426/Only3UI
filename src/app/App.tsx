@@ -3,6 +3,7 @@ import { GlassStyles, GlassToastProvider, Only3UIProvider } from '@/components'
 import { AI4PaperDecomposed } from './ai4paper/AI4PaperDecomposed'
 import { ComponentGallery } from './gallery/ComponentGallery'
 import { OpticsLab } from './lab/OpticsLab'
+import { UpstreamShowcase } from './upstream/UpstreamShowcase'
 import { TopSwitcher, type AppTab } from './TopSwitcher'
 
 export function App() {
@@ -17,6 +18,8 @@ export function App() {
           <div className="min-h-0 flex-1 overflow-hidden">
             {tab === 'library' ? (
               <ComponentGallery />
+            ) : tab === 'upstream' ? (
+              <UpstreamShowcase />
             ) : tab === 'workspace' ? (
               <AI4PaperDecomposed />
             ) : (

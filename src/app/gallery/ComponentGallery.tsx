@@ -161,17 +161,17 @@ export function ComponentGallery() {
       backdrop: 'ocean',
       render: () => (
         <div className="flex flex-wrap items-center justify-center gap-2.5">
-          <GlassButton variant="clear">Clear</GlassButton>
+          <GlassButton variant="clear" optical={false} className="border border-white/60 bg-white/88 text-[#1D1D1F] shadow-sm hover:bg-white">Clear</GlassButton>
           <GlassButton variant="prominent" icon={<Sparkles />}>Prominent</GlassButton>
-          <GlassButton variant="tinted" icon={<Plus />} className="bg-white/88 text-[#0066CC] border-white/60 dark:bg-[#0A84FF]/25 dark:text-[#64B5FF]">
+          <GlassButton variant="tinted" icon={<Plus />} className="border-white/75 bg-white/92 text-[#0066CC] shadow-sm hover:bg-white dark:bg-[#0A84FF]/28 dark:text-[#64B5FF]">
             Tinted
           </GlassButton>
-          <GlassButton variant="subtle" className="bg-white/18 text-white hover:bg-white/28 border border-white/20">
+          <GlassButton variant="subtle" className="border border-white/30 bg-white/22 text-white hover:bg-white/32">
             Subtle
           </GlassButton>
           <GlassButton variant="ghost" className="text-white hover:bg-white/18">Ghost</GlassButton>
           <GlassButton variant="danger">Danger</GlassButton>
-          <GlassButton variant="clear" loading className="text-[#1D1D1F] bg-white/82">加载中</GlassButton>
+          <GlassButton variant="clear" optical={false} loading className="border border-white/70 bg-white/90 text-[#1D1D1F] shadow-sm">加载中</GlassButton>
           <GlassButton variant="clear" size="icon" aria-label="切换主题">
             <Sun className="dark:hidden" />
             <Moon className="hidden dark:block" />
@@ -217,7 +217,7 @@ export function ComponentGallery() {
       snippet: `<GlassSlideToConfirm successLabel="已解锁" resetAfter={2000} onConfirm={ok}>滑动以确认</GlassSlideToConfirm>`,
       backdrop: 'alpine',
       render: () => (
-        <div className="w-full max-w-[336px]">
+        <div className="w-full max-w-[336px] rounded-full bg-white/55 p-1 backdrop-blur-sm dark:bg-black/25">
           <GlassSlideToConfirm
             size="md"
             resetAfter={2200}
@@ -1134,9 +1134,9 @@ function StageBackdrop({ variant }: { variant: BackdropKind }) {
   if (variant === 'alpine') {
     return (
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#E5E5EA] dark:bg-[#1C1C1E]">
-        <div className="absolute inset-x-0 bottom-0 h-[46%] bg-[#C7C7CC] dark:bg-[#2C2C2E]" />
-        <div className="absolute top-6 right-8 h-28 w-44 rounded-[24px] bg-[#AEAEB2]/65 dark:bg-[#3A3A3C]" />
-        <div className="absolute bottom-8 left-10 h-20 w-52 rounded-[20px] bg-[#1D1D1F]/16 dark:bg-white/10" />
+        <div className="absolute inset-x-0 bottom-0 h-[32%] bg-[#D1D1D6] dark:bg-[#2C2C2E]" />
+        <div className="absolute top-5 right-8 h-16 w-40 rounded-[20px] bg-[#AEAEB2]/45 dark:bg-[#3A3A3C]" />
+        <div className="absolute bottom-4 left-8 h-12 w-44 rounded-[18px] bg-[#1D1D1F]/10 dark:bg-white/10" />
       </div>
     )
   }

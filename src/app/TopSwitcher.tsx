@@ -1,7 +1,7 @@
-import { EyeOff, Layers, Moon, SlidersHorizontal, Sparkles, Sun, Waves } from 'lucide-react'
+import { EyeOff, Layers, Moon, Package, SlidersHorizontal, Sparkles, Sun, Waves } from 'lucide-react'
 import { GlassButton, GlassButtonGroup, GlassSegments, Only3Mark, useOnly3UI } from '@/components'
 
-export type AppTab = 'library' | 'workspace' | 'lab'
+export type AppTab = 'library' | 'upstream' | 'workspace' | 'lab'
 
 export function TopSwitcher({ tab, onTabChange }: { tab: AppTab; onTabChange: (t: AppTab) => void }) {
   const { resolvedTheme, setTheme, reducedTransparency, setReducedTransparency, reducedMotion, setReducedMotion } = useOnly3UI()
@@ -23,6 +23,7 @@ export function TopSwitcher({ tab, onTabChange }: { tab: AppTab; onTabChange: (t
         onValueChange={onTabChange}
         options={[
           { value: 'library', label: '组件素材库', icon: <Layers className="size-3.5" /> },
+          { value: 'upstream', label: '开源原版库', icon: <Package className="size-3.5" /> },
           { value: 'workspace', label: 'AI4Paper 拆分预览', icon: <Sparkles className="size-3.5" /> },
           { value: 'lab', label: '光学实验室', icon: <SlidersHorizontal className="size-3.5" /> },
         ]}
