@@ -27,7 +27,6 @@ import {
   GlassDropdownMenuItem,
   GlassDropdownMenuSeparator,
   GlassDropdownMenuTrigger,
-  GlassElasticPill,
   GlassField,
   GlassFieldInput,
   GlassFieldLabel,
@@ -45,7 +44,6 @@ import {
   GlassNotificationStack,
   GlassPagination,
   GlassPricingCard,
-  GlassRefractPanel,
   GlassSearch,
   GlassStatsWidget,
   GlassUnfoldPopover,
@@ -68,23 +66,6 @@ export interface ExpandedStageDef {
   snippet: string
   backdrop: 'ocean' | 'alpine' | 'forest' | 'linen' | 'bands' | 'plain'
   render: () => React.ReactNode
-}
-
-const STRIPE_COLORS = ['#0B3954', '#007AFF', '#2094A8', '#5856D6', '#2E9E5B', '#D97706', '#C9342B']
-
-function NeutralStripes() {
-  return (
-    <div className="relative h-full w-full overflow-hidden rounded-[18px]">
-      <div className="absolute inset-0 grid grid-cols-7">
-        {STRIPE_COLORS.map((color) => (
-          <div key={color} style={{ backgroundColor: color }} />
-        ))}
-      </div>
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center font-sans text-[28px] font-bold tracking-tight text-white/80 drop-shadow-[0_2px_8px_rgba(0,0,0,0.28)]">
-        Liquid Glass
-      </div>
-    </div>
-  )
 }
 
 const SEARCH_FILES = ['DesignTokens.json', 'GlassAccordion.tsx', 'GlassCalendarWidget.tsx', 'OpticsGuide.md']
@@ -294,33 +275,6 @@ function UpstreamPopupsDemo() {
   )
 }
 
-function ElasticPillDemo() {
-  const [mode, setMode] = useState<'standard' | 'polar' | 'prominent'>('standard')
-  return (
-    <div className="flex w-full flex-col gap-3">
-      <GlassElasticPill mode={mode} backdrop={<NeutralStripes />} className="h-[160px] w-full">
-        <span className="text-[14px] font-semibold whitespace-nowrap text-white">Only3UI · {mode}</span>
-      </GlassElasticPill>
-      <div className="flex justify-center gap-1.5">
-        {(['standard', 'polar', 'prominent'] as const).map((m) => (
-          <button
-            key={m}
-            type="button"
-            onClick={() => setMode(m)}
-            className={`cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
-              mode === m
-                ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
-                : 'bg-white/75 text-[#1D1D1F] hover:bg-white dark:bg-white/10 dark:text-white'
-            }`}
-          >
-            {m}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 export function buildExpandedStages(push: (t: { title: string; kind?: 'info' | 'success' }) => void): ExpandedStageDef[] {
   return [
     {
@@ -453,22 +407,6 @@ export function buildExpandedStages(push: (t: { title: string; kind?: 'info' | '
       ),
     },
     {
-      id: 'samasante-panel',
-      category: 'motion',
-      verb: 'Refract',
-      title: 'GlassRefractPanel',
-      swift: 'samasante/liquid-glass SDF',
-      desc: '封装 samasante 跨浏览器 SDF 位移面板，实时折射并柔化后方色彩条带。',
-      snippet: `<GlassRefractPanel backdrop={stripes}>...</GlassRefractPanel>`,
-      backdrop: 'plain',
-      render: () => (
-        <GlassRefractPanel backdrop={<NeutralStripes />} className="h-[188px] w-full">
-          <span className="text-[10.5px] font-semibold tracking-wider text-white/80 uppercase">SDF Refract Panel</span>
-          <span className="text-[16px] font-semibold">跨浏览器实时折射面板</span>
-        </GlassRefractPanel>
-      ),
-    },
-    {
       id: 'samasante-loupe',
       category: 'motion',
       verb: 'Loupe',
@@ -496,17 +434,6 @@ export function buildExpandedStages(push: (t: { title: string; kind?: 'info' | '
           </div>
         </GlassLoupe>
       ),
-    },
-    {
-      id: 'rdev-elastic',
-      category: 'motion',
-      verb: 'Elastic',
-      title: 'GlassElasticPill',
-      swift: 'rdev/liquid-glass-react',
-      desc: '封装 rdev 弹性色差胶囊，支持 standard / polar / prominent 位移模式与鼠标弹性跟随。',
-      snippet: `<GlassElasticPill mode="standard" backdrop={bg}>Label</GlassElasticPill>`,
-      backdrop: 'plain',
-      render: () => <ElasticPillDemo />,
     },
   ]
 }
