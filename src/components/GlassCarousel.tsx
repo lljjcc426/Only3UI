@@ -10,8 +10,8 @@ export interface GlassCarouselItem {
 }
 
 /**
- * GlassCarousel (Browse) — frosted card reel whose active card stands forward while
- * neighboring slides gracefully scale down and fade toward the edges.
+ * GlassCarousel (Browse) — Apple-native translucent card reel where flanking slides
+ * sit gracefully beside the active card with clean depth scaling and edge fade.
  */
 export function GlassCarousel({ items, className }: { items: GlassCarouselItem[]; className?: string }) {
   const { reducedMotion } = useOnly3UI()
@@ -20,12 +20,12 @@ export function GlassCarousel({ items, className }: { items: GlassCarouselItem[]
   const go = (delta: number) => setIndex((prev) => (prev + delta + count) % count)
 
   return (
-    <div className={cn('relative flex w-full flex-col items-center gap-3.5', className)}>
+    <div className={cn('relative flex w-full flex-col items-center gap-4', className)}>
       <div
-        className="relative flex h-[170px] w-full items-center justify-center overflow-hidden"
+        className="relative flex h-[156px] w-full items-center justify-center overflow-hidden"
         style={{
-          maskImage: 'linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)',
-          WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)',
+          maskImage: 'linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%)',
         }}
       >
         {items.map((item, i) => {
@@ -33,10 +33,10 @@ export function GlassCarousel({ items, className }: { items: GlassCarouselItem[]
           if (diff > count / 2) diff -= count
           if (diff < -count / 2) diff += count
           const abs = Math.abs(diff)
-          const visible = abs <= 2
-          const scale = diff === 0 ? 1 : abs === 1 ? 0.84 : 0.7
-          const opacity = diff === 0 ? 1 : abs === 1 ? 0.56 : 0.16
-          const tx = diff * 190
+          const visible = abs <= 1
+          const scale = diff === 0 ? 1 : 0.85
+          const opacity = diff === 0 ? 1 : 0.72
+          const tx = diff * 252
           return (
             <div
               key={item.id}
@@ -47,7 +47,7 @@ export function GlassCarousel({ items, className }: { items: GlassCarouselItem[]
                 zIndex: 10 - abs,
               }}
               className={cn(
-                'absolute w-[240px] cursor-pointer select-none',
+                'absolute w-[238px] cursor-pointer select-none',
                 !reducedMotion && 'transition-[transform,opacity] duration-350 [transition-timing-function:cubic-bezier(0.22,1.15,0.36,1)]',
                 !visible && 'pointer-events-none',
               )}
@@ -58,8 +58,8 @@ export function GlassCarousel({ items, className }: { items: GlassCarouselItem[]
         })}
       </div>
 
-      {/* Controls row: Glass pills + dot progress indicator */}
-      <div className="inline-flex items-center gap-2">
+      {/* Controls row: refractive glass circles + frosted dot pill */}
+      <div className="inline-flex items-center gap-2.5">
         <GlassButton variant="clear" size="icon-sm" aria-label="上一张" onClick={() => go(-1)}>
           <ChevronLeft />
         </GlassButton>
@@ -73,7 +73,9 @@ export function GlassCarousel({ items, className }: { items: GlassCarouselItem[]
               className={cn(
                 'h-1.5 cursor-pointer rounded-full',
                 !reducedMotion && 'transition-all duration-250',
-                i === index ? 'w-5 bg-[var(--o3-accent)]' : 'w-1.5 bg-black/20 hover:bg-black/35 dark:bg-white/25 dark:hover:bg-white/45',
+                i === index
+                  ? 'w-5 bg-[var(--o3-accent)]'
+                  : 'w-1.5 bg-black/22 hover:bg-black/40 dark:bg-white/28 dark:hover:bg-white/50',
               )}
             />
           ))}

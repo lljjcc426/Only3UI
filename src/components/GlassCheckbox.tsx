@@ -43,7 +43,7 @@ export function GlassCheckbox({
           'focus-visible:ring-2 focus-visible:ring-[var(--o3-accent)] focus-visible:ring-offset-2',
           !reducedMotion && 'transition-[background-color,border-color,transform,box-shadow] duration-150 active:scale-90',
           checked
-            ? 'border-[#1F5FE0]/80 bg-[#1F5FE0] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_2px_8px_rgba(31,95,224,0.3)]'
+            ? 'border-[#007AFF]/80 bg-[#007AFF] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_2px_8px_rgba(0,122,255,0.28)] dark:bg-[#0A84FF]'
             : 'border-black/18 bg-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:border-white/25 dark:bg-white/10 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]',
         )}
       >

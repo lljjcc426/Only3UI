@@ -67,7 +67,7 @@ export const MOCK_PAPERS: PaperItem[] = [
     translatedCount: 11,
     totalBlocks: 11,
     addedAt: '2026-12-19',
-    accent: '#1F5FE0',
+    accent: '#007AFF',
     blocks: [
       {
         id: 'u-1',
@@ -202,7 +202,7 @@ export const MOCK_PAPERS: PaperItem[] = [
     translatedCount: 6,
     totalBlocks: 8,
     addedAt: '2026-12-18',
-    accent: '#5550D6',
+    accent: '#30B0C7',
     blocks: [
       {
         id: 'p-1',

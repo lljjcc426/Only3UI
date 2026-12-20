@@ -15,7 +15,9 @@ export interface GlassDrawerProps {
 }
 
 /**
- * GlassDrawer (Slide) — edge-sliding Liquid Glass inspector drawer for macOS workspaces.
+ * GlassDrawer (Slide) — Apple macOS Tahoe-style live frosted inspector sheet.
+ * Uses native live backdrop-filter (forceMaterial) so full-height sheets never smear WebGL snapshots,
+ * and properly forwards flex layout so children fill the drawer cleanly.
  */
 export function GlassDrawer({
   open,
@@ -41,7 +43,10 @@ export function GlassDrawer({
   return createPortal(
     <div className="fixed inset-0 z-[95] flex" role="dialog" aria-modal="true" aria-label={title ?? '侧边面板'}>
       <div
-        className={cn('absolute inset-0 bg-slate-950/22 dark:bg-black/48', !reducedTransparency && 'backdrop-blur-[3px]')}
+        className={cn(
+          'absolute inset-0 bg-black/18 dark:bg-black/48',
+          !reducedTransparency && 'backdrop-blur-[4px]',
+        )}
         onClick={() => onOpenChange(false)}
       />
       <div
@@ -52,21 +57,27 @@ export function GlassDrawer({
         )}
         style={{ width, maxWidth: 'calc(100vw - 24px)' }}
       >
-        <GlassCard preset="sheet" radius={24} blur={18} className="flex h-full w-full flex-col overflow-hidden">
+        <GlassCard
+          preset="sheet"
+          forceMaterial
+          radius={24}
+          className="h-full w-full overflow-hidden"
+          contentClassName="flex h-full min-h-0 flex-col"
+        >
           {title && (
-            <div className="flex h-13 shrink-0 items-center justify-between border-b border-[var(--o3-hairline)] px-4">
-              <span className="text-[14px] font-semibold text-[var(--o3-ink)]">{title}</span>
+            <div className="flex h-13 shrink-0 items-center justify-between border-b border-[var(--o3-hairline)] px-4.5">
+              <span className="text-[14px] font-semibold tracking-[-0.01em] text-[var(--o3-ink)]">{title}</span>
               <button
                 type="button"
                 aria-label="关闭抽屉"
                 onClick={() => onOpenChange(false)}
-                className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-[var(--o3-ink-muted)] hover:bg-black/[0.06] hover:text-[var(--o3-ink)] dark:hover:bg-white/[0.1]"
+                className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full bg-black/[0.06] text-[var(--o3-ink-muted)] hover:bg-black/[0.11] hover:text-[var(--o3-ink)] dark:bg-white/[0.1] dark:hover:bg-white/[0.16]"
               >
-                <X className="size-4" />
+                <X className="size-3.5" />
               </button>
             </div>
           )}
-          <div className="o3-scroll flex-1 overflow-y-auto p-4">{children}</div>
+          <div className="o3-scroll min-h-0 flex-1 overflow-y-auto p-4.5">{children}</div>
         </GlassCard>
       </div>
     </div>,

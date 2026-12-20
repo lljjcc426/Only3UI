@@ -87,7 +87,7 @@ export function GlassSlider({
         height: TRACK_H,
         fillEnd: cx,
         track: tokens.track,
-        accent: '#1F5FE0',
+        accent: '#007AFF',
         fillOpacity: 1,
       })
       const lens = pressedLens(

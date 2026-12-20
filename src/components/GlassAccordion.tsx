@@ -55,11 +55,11 @@ export function GlassAccordion({
               open && 'my-1.5 rounded-[22px] shadow-[0_14px_34px_rgba(15,23,42,0.10)] dark:shadow-[0_16px_38px_rgba(0,0,0,0.45)]',
               reducedTransparency
                 ? 'border border-[var(--o3-glass-edge)] bg-[var(--o3-paper)]'
-                : 'o3-material-surface bg-white/74 dark:bg-white/[0.06]',
+                : 'o3-sheet-glass bg-white/82 dark:bg-[#1c1c1e]/72',
             )}
           >
             {!reducedTransparency && (
-              <Only3GlassLayer material="clear" blur={6} swell={false} optics={ONLY3_OPTICS.card} svgRadius={open ? 22 : 18} />
+              <Only3GlassLayer material="clear" blur={6} swell={false} forceMaterial optics={ONLY3_OPTICS.card} svgRadius={open ? 22 : 18} />
             )}
             <button
               type="button"

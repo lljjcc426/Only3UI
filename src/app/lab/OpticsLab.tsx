@@ -59,15 +59,15 @@ if reduceTransparency {
 
         {/* Live Optics Workbench */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.35fr_1fr]">
-          <div className="relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-[24px] border border-[var(--o3-hairline)] bg-[#eff4ff] p-8 dark:bg-[#131722]">
-            {/* Sharp flat geometric shapes behind the glass so bending is unmistakable */}
+          <div className="relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-[24px] border border-[var(--o3-hairline)] bg-[#1B3A57] p-8">
+            {/* High-contrast Apple-style architectural tonal shapes */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-              <div className="absolute top-6 left-8 size-36 rounded-full bg-[#1F5FE0]" />
-              <div className="absolute right-10 bottom-8 size-44 rounded-full bg-[#5550D6]" />
-              <div className="absolute bottom-14 left-1/3 h-24 w-48 rounded-[20px] bg-[#0D9488]" />
-              <div className="absolute top-10 right-1/3 h-28 w-20 rounded-[14px] bg-[#F59E0B]" />
-              <div className="absolute inset-0 bg-[repeating-linear-gradient(90deg,rgba(15,23,42,0.08)_0,rgba(15,23,42,0.08)_1px,transparent_1px,transparent_32px)]" />
-              <div className="absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(15,23,42,0.08)_0,rgba(15,23,42,0.08)_1px,transparent_1px,transparent_32px)]" />
+              <div className="absolute top-6 left-8 size-36 rounded-full bg-[#007AFF]" />
+              <div className="absolute right-10 bottom-8 size-44 rounded-full bg-[#30B0C7]" />
+              <div className="absolute bottom-14 left-1/3 h-24 w-48 rounded-[20px] bg-[#2F5D50]" />
+              <div className="absolute top-10 right-1/3 h-28 w-20 rounded-[14px] bg-[#FF9500]" />
+              <div className="absolute inset-0 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.07)_0,rgba(255,255,255,0.07)_1px,transparent_1px,transparent_32px)]" />
+              <div className="absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(255,255,255,0.07)_0,rgba(255,255,255,0.07)_1px,transparent_1px,transparent_32px)]" />
             </div>
 
             <GlassCard
@@ -195,7 +195,7 @@ if reduceTransparency {
                         ? val
                         : typeof val === 'object' && val && 'light' in val
                           ? String((val as { light: string }).light)
-                          : '#1F5FE0'
+                          : '#007AFF'
                     return (
                       <div
                         key={key}

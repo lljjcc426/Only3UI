@@ -786,7 +786,7 @@ function FigureArtwork({ variant, showZh = false }: { variant: 'checkerboard' | 
                     key={i}
                     className={cn(
                       'size-6 rounded-[3px]',
-                      dark ? 'bg-[#1F5FE0]' : 'bg-[#EEF1F7]',
+                      dark ? 'bg-[#007AFF]' : 'bg-[#EFEFF2]',
                     )}
                   />
                 )
@@ -805,28 +805,28 @@ function FigureArtwork({ variant, showZh = false }: { variant: 'checkerboard' | 
         {[30, 65, 100, 130].map((y) => (
           <line key={y} x1="40" y1={y} x2="395" y2={y} stroke="currentColor" strokeOpacity="0.1" />
         ))}
-        <path d="M 40 120 Q 130 98 220 72 T 395 36" fill="none" stroke="#1F5FE0" strokeWidth="2.8" strokeLinecap="round" />
-        <path d="M 40 122 Q 130 112 220 105 T 395 92" fill="none" stroke="#94A3B8" strokeWidth="2" strokeDasharray="5 4" />
-        <text x="290" y="34" fontSize="10.5" fill="#1F5FE0" fontWeight="600">Sparse + PAR</text>
-        <text x="290" y="106" fontSize="10.5" fill="#64748B">Baseline Sparse</text>
+        <path d="M 40 120 Q 130 98 220 72 T 395 36" fill="none" stroke="#007AFF" strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M 40 122 Q 130 112 220 105 T 395 92" fill="none" stroke="#8E8E93" strokeWidth="2" strokeDasharray="5 4" />
+        <text x="290" y="34" fontSize="10.5" fill="#007AFF" fontWeight="600">Sparse + PAR</text>
+        <text x="290" y="106" fontSize="10.5" fill="#6E6E73">Baseline Sparse</text>
       </svg>
     )
   }
   return (
     <svg viewBox="0 0 460 198" className="h-[186px] w-full">
-      <rect x="20" y="20" width="126" height="58" rx="12" fill="#DBEAFE" stroke="#1F5FE0" strokeOpacity="0.4" />
-      <rect x="314" y="20" width="126" height="58" rx="12" fill="#E0E7FF" stroke="#5550D6" strokeOpacity="0.4" />
-      <rect x="150" y="72" width="160" height="62" rx="14" fill="#1F5FE0" fillOpacity="0.14" stroke="#1F5FE0" strokeWidth="1.5" />
-      <rect x="164" y="146" width="132" height="44" rx="16" fill="#0D9488" fillOpacity="0.14" stroke="#0D9488" strokeOpacity="0.45" />
-      <path d="M 146 50 L 176 72 M 314 50 L 284 72 M 230 134 L 230 146" stroke="#1F5FE0" strokeWidth="1.6" strokeOpacity="0.55" />
-      <text x="83" y={showZh ? '45' : '53'} textAnchor="middle" fontSize="11.5" fill="#1E3A8A" fontWeight="600">Text Tokens</text>
-      {showZh && <text x="83" y="63" textAnchor="middle" fontSize="11" fill="#1F5FE0" fontWeight="500">文本词元 (NTP)</text>}
-      <text x="377" y={showZh ? '45' : '53'} textAnchor="middle" fontSize="11.5" fill="#312E81" fontWeight="600">Masked Image</text>
-      {showZh && <text x="377" y="63" textAnchor="middle" fontSize="11" fill="#5550D6" fontWeight="500">掩码图像块 (MTP)</text>}
-      <text x="230" y={showZh ? '99' : '107'} textAnchor="middle" fontSize="12" fill="#1F5FE0" fontWeight="700">Shared Transformer</text>
-      {showZh && <text x="230" y="118" textAnchor="middle" fontSize="11" fill="#1E3A8A" fontWeight="500">共享主干网络</text>}
-      <text x="230" y={showZh ? '164' : '172'} textAnchor="middle" fontSize="11.5" fill="#0F766E" fontWeight="600">Unified Loss</text>
-      {showZh && <text x="230" y="180" textAnchor="middle" fontSize="10.5" fill="#0D9488" fontWeight="500">联合损失函数</text>}
+      <rect x="20" y="20" width="126" height="58" rx="12" fill="#E5F1FF" stroke="#007AFF" strokeOpacity="0.4" />
+      <rect x="314" y="20" width="126" height="58" rx="12" fill="#E5F6F9" stroke="#30B0C7" strokeOpacity="0.45" />
+      <rect x="150" y="72" width="160" height="62" rx="14" fill="#007AFF" fillOpacity="0.12" stroke="#007AFF" strokeWidth="1.5" />
+      <rect x="164" y="146" width="132" height="44" rx="16" fill="#34C759" fillOpacity="0.12" stroke="#34C759" strokeOpacity="0.45" />
+      <path d="M 146 50 L 176 72 M 314 50 L 284 72 M 230 134 L 230 146" stroke="#007AFF" strokeWidth="1.6" strokeOpacity="0.5" />
+      <text x="83" y={showZh ? '45' : '53'} textAnchor="middle" fontSize="11.5" fill="#0055B3" fontWeight="600">Text Tokens</text>
+      {showZh && <text x="83" y="63" textAnchor="middle" fontSize="11" fill="#007AFF" fontWeight="500">文本词元 (NTP)</text>}
+      <text x="377" y={showZh ? '45' : '53'} textAnchor="middle" fontSize="11.5" fill="#176A79" fontWeight="600">Masked Image</text>
+      {showZh && <text x="377" y="63" textAnchor="middle" fontSize="11" fill="#1C8294" fontWeight="500">掩码图像块 (MTP)</text>}
+      <text x="230" y={showZh ? '99' : '107'} textAnchor="middle" fontSize="12" fill="#007AFF" fontWeight="700">Shared Transformer</text>
+      {showZh && <text x="230" y="118" textAnchor="middle" fontSize="11" fill="#0055B3" fontWeight="500">共享主干网络</text>}
+      <text x="230" y={showZh ? '164' : '172'} textAnchor="middle" fontSize="11.5" fill="#1F7A36" fontWeight="600">Unified Loss</text>
+      {showZh && <text x="230" y="180" textAnchor="middle" fontSize="10.5" fill="#248A3D" fontWeight="500">联合损失函数</text>}
     </svg>
   )
 }

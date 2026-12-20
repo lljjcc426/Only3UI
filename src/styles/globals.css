@@ -34,20 +34,20 @@
 }
 
 .o3-scroll::-webkit-scrollbar-thumb {
-  background: rgba(120, 128, 148, 0.28);
+  background: rgba(60, 60, 67, 0.22);
   border-radius: 999px;
 }
 
 .o3-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(120, 128, 148, 0.48);
+  background: rgba(60, 60, 67, 0.38);
 }
 
 .dark .o3-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .dark .o3-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.30);
 }
 
 /* Liquid Glass fallback & layered specular rim */
@@ -56,47 +56,62 @@
   border: 1px solid var(--o3-glass-edge);
   box-shadow:
     inset 0 1px 0 var(--o3-glass-rim),
-    inset 0 -0.5px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.26),
     var(--o3-glass-shadow);
-  backdrop-filter: blur(var(--o3-blur-toolbar)) saturate(175%);
-  -webkit-backdrop-filter: blur(var(--o3-blur-toolbar)) saturate(175%);
+  backdrop-filter: blur(var(--o3-blur-toolbar)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--o3-blur-toolbar)) saturate(180%);
+}
+
+/* Crisp macOS Tahoe live-frosted sheet / drawer glass (zero snapshot smearing) */
+.o3-sheet-glass {
+  background: rgba(246, 246, 248, 0.78);
+  backdrop-filter: blur(38px) saturate(190%);
+  -webkit-backdrop-filter: blur(38px) saturate(190%);
+}
+
+.dark .o3-sheet-glass {
+  background: rgba(30, 30, 32, 0.78);
+  backdrop-filter: blur(38px) saturate(190%);
+  -webkit-backdrop-filter: blur(38px) saturate(190%);
 }
 
 /* Unmistakable high-contrast Reduced Transparency solid mode */
 [data-reduced-transparency="true"] {
-  --o3-canvas: #E2E8F0 !important;
-  --o3-rail: #F8FAFC !important;
+  --o3-canvas: #E5E5EA !important;
+  --o3-rail: #F5F5F7 !important;
   --o3-paper: #FFFFFF !important;
   --o3-glass-tint: #FFFFFF !important;
   --o3-glass-tint-heavy: #FFFFFF !important;
-  --o3-glass-edge: rgba(15, 23, 42, 0.24) !important;
-  --o3-glass-rim: rgba(15, 23, 42, 0.08) !important;
-  --o3-hairline: rgba(15, 23, 42, 0.18) !important;
+  --o3-glass-edge: rgba(28, 28, 30, 0.26) !important;
+  --o3-glass-rim: rgba(28, 28, 30, 0.08) !important;
+  --o3-hairline: rgba(28, 28, 30, 0.20) !important;
 }
 
 .dark[data-reduced-transparency="true"],
 [data-theme="dark"][data-reduced-transparency="true"] {
-  --o3-canvas: #090C12 !important;
-  --o3-rail: #171B24 !important;
-  --o3-paper: #1F2430 !important;
-  --o3-glass-tint: #1B202B !important;
-  --o3-glass-tint-heavy: #1B202B !important;
-  --o3-glass-edge: rgba(255, 255, 255, 0.28) !important;
-  --o3-glass-rim: rgba(255, 255, 255, 0.12) !important;
-  --o3-hairline: rgba(255, 255, 255, 0.22) !important;
+  --o3-canvas: #0A0A0C !important;
+  --o3-rail: #1C1C1E !important;
+  --o3-paper: #242426 !important;
+  --o3-glass-tint: #1C1C1E !important;
+  --o3-glass-tint-heavy: #1C1C1E !important;
+  --o3-glass-edge: rgba(255, 255, 255, 0.30) !important;
+  --o3-glass-rim: rgba(255, 255, 255, 0.14) !important;
+  --o3-hairline: rgba(255, 255, 255, 0.24) !important;
 }
 
 [data-reduced-transparency="true"] .o3-material-surface,
+[data-reduced-transparency="true"] .o3-sheet-glass,
 [data-reduced-transparency="true"] .o3-sticky-bar {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10) !important;
   border-color: var(--o3-glass-edge) !important;
   background: var(--o3-rail) !important;
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .o3-material-surface,
+  .o3-sheet-glass,
   .o3-sticky-bar {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -116,10 +131,10 @@
 /* Sticky frosted reader sub-toolbar */
 .o3-sticky-bar {
   background: color-mix(in srgb, var(--o3-paper) 82%, transparent);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  border-bottom: 1px solid color-mix(in srgb, var(--o3-ink) 10%, transparent);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border-bottom: 1px solid color-mix(in srgb, var(--o3-ink) 11%, transparent);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.035);
 }
 
 /* Crisp KaTeX tweaks */
@@ -134,7 +149,7 @@
   font-size: 1.03em;
 }
 
-/* Clean, calm bilingual translation rail (replaces noisy full-width dotted underline) */
+/* Clean bilingual translation rail */
 .o3-bilingual-zh {
   font-family: var(--o3-typography-serif);
   font-size: 0.94em;
@@ -142,7 +157,7 @@
   color: color-mix(in srgb, var(--o3-ink) 86%, var(--o3-ink-muted));
   border-left: 2px solid color-mix(in srgb, var(--o3-accent) 34%, transparent);
   padding-left: 11px;
-  transition: border-color 160ms ease, background-color 160ms ease;
+  transition: border-color 160ms ease;
 }
 
 .o3-bilingual-zh:hover {
@@ -155,20 +170,20 @@
   color: var(--o3-ink);
 }
 
-/* Subtle macOS ambient wallpaper orbs behind floating glass chrome */
+/* Calm Apple macOS ambient canvas — neutral cool mist + subtle horizon tone (NO neon purple) */
 .o3-ambient-canvas {
   background:
-    radial-gradient(640px 420px at 8% 12%, rgba(59, 130, 246, 0.16), transparent 68%),
-    radial-gradient(520px 380px at 14% 88%, rgba(99, 102, 241, 0.15), transparent 68%),
-    radial-gradient(460px 360px at 42% 96%, rgba(20, 184, 166, 0.11), transparent 70%),
+    radial-gradient(680px 440px at 6% 8%, rgba(0, 122, 255, 0.08), transparent 68%),
+    radial-gradient(540px 380px at 14% 92%, rgba(48, 176, 199, 0.09), transparent 68%),
+    radial-gradient(520px 340px at 78% 88%, rgba(142, 142, 147, 0.10), transparent 70%),
     var(--o3-canvas);
 }
 
 .dark .o3-ambient-canvas {
   background:
-    radial-gradient(640px 420px at 8% 12%, rgba(59, 130, 246, 0.24), transparent 68%),
-    radial-gradient(540px 400px at 14% 88%, rgba(129, 140, 248, 0.22), transparent 68%),
-    radial-gradient(480px 360px at 42% 96%, rgba(45, 212, 191, 0.14), transparent 70%),
+    radial-gradient(680px 440px at 6% 8%, rgba(10, 132, 255, 0.14), transparent 68%),
+    radial-gradient(540px 380px at 14% 92%, rgba(64, 200, 224, 0.10), transparent 68%),
+    radial-gradient(520px 340px at 78% 88%, rgba(99, 99, 102, 0.14), transparent 70%),
     var(--o3-canvas);
 }
 
@@ -257,4 +272,56 @@
   background-clip: text;
   color: transparent;
   animation: o3-shimmer 2.6s linear infinite;
+}
+
+@keyframes o3-skeleton-wave {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.o3-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(29, 29, 31, 0.11) 25%,
+    rgba(29, 29, 31, 0.21) 50%,
+    rgba(29, 29, 31, 0.11) 75%
+  );
+  background-size: 200% 100%;
+  animation: o3-skeleton-wave 1.6s ease-in-out infinite;
+}
+
+.dark .o3-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 25%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(255, 255, 255, 0.06) 75%
+  );
+  background-size: 200% 100%;
+}
+
+@keyframes o3-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.o3-stagger-in {
+  animation: o3-stagger-in 380ms cubic-bezier(0.22, 1.16, 0.36, 1) both;
+}
+
+@keyframes o3-float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.o3-float {
+  animation: o3-float-y 3.2s ease-in-out infinite;
 }

@@ -68,7 +68,7 @@ export function GlassActionButton({
       : state === 'error'
         ? 'bg-red-600 text-white border-red-400/40'
         : variant === 'prominent'
-          ? 'bg-[#1F5FE0] text-white border-white/25 dark:bg-[#4F83F1]'
+          ? 'bg-[#007AFF] text-white border-white/28 dark:bg-[#0A84FF]'
           : 'bg-white/85 text-neutral-900 border-black/12 dark:bg-white/14 dark:text-white dark:border-white/20'
 
   return (

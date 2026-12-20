@@ -6,9 +6,9 @@ import AppKit
 
 public enum Only3Tokens {
     // MARK: - Colors
-    public static let inkBlue = dynamic(light: (0.122, 0.373, 0.878), dark: (0.522, 0.690, 1.000))
-    public static let paper = dynamic(light: (1.000, 1.000, 1.000), dark: (0.098, 0.106, 0.125))
-    public static let rail = dynamic(light: (0.961, 0.969, 0.984), dark: (0.102, 0.110, 0.133))
+    public static let inkBlue = dynamic(light: (0.000, 0.478, 1.000), dark: (0.039, 0.518, 1.000))
+    public static let paper = dynamic(light: (1.000, 1.000, 1.000), dark: (0.110, 0.110, 0.118))
+    public static let rail = dynamic(light: (0.937, 0.937, 0.949), dark: (0.141, 0.141, 0.149))
     public static let hairline = Color.primary.opacity(0.095)
 
     // MARK: - Radii
@@ -18,14 +18,14 @@ public enum Only3Tokens {
     public static let radiusLG: CGFloat = 18
     public static let radiusXL: CGFloat = 22
     public static let radiusComposer: CGFloat = 24
-    public static let radiusPaper: CGFloat = 20
-    public static let radiusRail: CGFloat = 20
-    public static let radiusSheet: CGFloat = 24
+    public static let radiusPaper: CGFloat = 18
+    public static let radiusRail: CGFloat = 18
+    public static let radiusSheet: CGFloat = 22
 
     // MARK: - Layout
-    public static let sidebarWidth: CGFloat = 236
-    public static let toolbarHeight: CGFloat = 52
-    public static let readerBarHeight: CGFloat = 36
+    public static let sidebarWidth: CGFloat = 256
+    public static let toolbarHeight: CGFloat = 50
+    public static let readerBarHeight: CGFloat = 46
 
     // MARK: - Springs (matches Only3UI WebGL2 physics)
     public static let lensSpring = Animation.spring(duration: 0.3, bounce: 0.18)

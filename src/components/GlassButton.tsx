@@ -35,13 +35,13 @@ const FALLBACK_CLASSES: Record<GlassButtonVariant, string> = {
   tinted:
     'bg-[var(--o3-accent-soft)] text-[var(--o3-accent)] border border-[var(--o3-accent-border)] hover:brightness-95 dark:hover:brightness-110',
   prominent:
-    'bg-[#1F5FE0] text-white border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_6px_20px_rgba(31,95,224,0.28)] hover:bg-[#1953C7] dark:bg-[#4F83F1] dark:hover:bg-[#6291F5]',
+    'bg-[#007AFF] text-white border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_6px_18px_rgba(0,122,255,0.26)] hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#409CFF]',
   subtle:
     'bg-black/[0.045] text-[var(--o3-ink)] hover:bg-black/[0.08] active:bg-black/[0.11] dark:bg-white/[0.07] dark:hover:bg-white/[0.12] dark:active:bg-white/[0.16]',
   ghost:
     'bg-transparent text-[var(--o3-ink)] hover:bg-black/[0.055] active:bg-black/[0.1] dark:hover:bg-white/[0.08] dark:active:bg-white/[0.14]',
   danger:
-    'bg-red-600/92 text-white border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_16px_rgba(220,38,38,0.24)] hover:bg-red-600',
+    'bg-[#FF3B30] text-white border border-white/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_16px_rgba(255,59,48,0.24)] hover:bg-[#E03126] dark:bg-[#FF453A]',
 }
 
 /**

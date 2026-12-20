@@ -88,7 +88,7 @@ export function GlassSwitch({
         height: H,
         fillEnd: PAD + H + (W - H) * t,
         track: tokens.track,
-        accent: '#1F5FE0',
+        accent: '#007AFF',
         fillOpacity: t,
       })
       const lens = pressedLens(

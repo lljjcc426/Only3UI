@@ -445,7 +445,7 @@ export function ComposerBar({
                   'inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-white transition-all outline-none',
                   'focus-visible:ring-2 focus-visible:ring-[var(--o3-accent)] focus-visible:ring-offset-2',
                   canSend || sending
-                    ? 'bg-[#1F5FE0] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_4px_14px_rgba(31,95,224,0.34)] hover:bg-[#1953C7] active:scale-95'
+                    ? 'bg-[#007AFF] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_4px_14px_rgba(0,122,255,0.32)] hover:bg-[#0066D6] dark:bg-[#0A84FF] active:scale-95'
                     : 'cursor-not-allowed bg-black/20 dark:bg-white/20',
                 )}
               >

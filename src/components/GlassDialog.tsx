@@ -56,7 +56,7 @@ export function GlassDialog({
         className={cn('relative z-10 w-full', !reducedMotion && 'o3-rise')}
         style={{ maxWidth: width }}
       >
-        <GlassCard preset="sheet" radius={24} blur={16} className={cn('overflow-hidden', className)}>
+        <GlassCard preset="sheet" forceMaterial radius={24} className={cn('overflow-hidden', className)}>
           {children}
         </GlassCard>
       </div>
