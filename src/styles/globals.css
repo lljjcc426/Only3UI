@@ -1,0 +1,223 @@
+@import "tailwindcss";
+@import "../../tokens/tokens.css";
+@import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--o3-typography-sans);
+    color: var(--o3-ink);
+    background: var(--o3-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--o3-selection);
+  }
+}
+
+/* Native macOS subtle scrollbars */
+.o3-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.o3-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.o3-scroll::-webkit-scrollbar-thumb {
+  background: rgba(120, 128, 148, 0.28);
+  border-radius: 999px;
+}
+
+.o3-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 128, 148, 0.48);
+}
+
+.dark .o3-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.dark .o3-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Liquid Glass fallback & layered specular rim */
+.o3-material-surface {
+  background: var(--o3-glass-tint);
+  border: 1px solid var(--o3-glass-edge);
+  box-shadow:
+    inset 0 1px 0 var(--o3-glass-rim),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.22),
+    var(--o3-glass-shadow);
+  backdrop-filter: blur(var(--o3-blur-toolbar)) saturate(175%);
+  -webkit-backdrop-filter: blur(var(--o3-blur-toolbar)) saturate(175%);
+}
+
+/* Unmistakable high-contrast Reduced Transparency solid mode */
+[data-reduced-transparency="true"] {
+  --o3-canvas: #E2E8F0 !important;
+  --o3-rail: #F8FAFC !important;
+  --o3-paper: #FFFFFF !important;
+  --o3-glass-tint: #FFFFFF !important;
+  --o3-glass-tint-heavy: #FFFFFF !important;
+  --o3-glass-edge: rgba(15, 23, 42, 0.24) !important;
+  --o3-glass-rim: rgba(15, 23, 42, 0.08) !important;
+  --o3-hairline: rgba(15, 23, 42, 0.18) !important;
+}
+
+.dark[data-reduced-transparency="true"],
+[data-theme="dark"][data-reduced-transparency="true"] {
+  --o3-canvas: #090C12 !important;
+  --o3-rail: #171B24 !important;
+  --o3-paper: #1F2430 !important;
+  --o3-glass-tint: #1B202B !important;
+  --o3-glass-tint-heavy: #1B202B !important;
+  --o3-glass-edge: rgba(255, 255, 255, 0.28) !important;
+  --o3-glass-rim: rgba(255, 255, 255, 0.12) !important;
+  --o3-hairline: rgba(255, 255, 255, 0.22) !important;
+}
+
+[data-reduced-transparency="true"] .o3-material-surface,
+[data-reduced-transparency="true"] .o3-sticky-bar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08) !important;
+  border-color: var(--o3-glass-edge) !important;
+  background: var(--o3-rail) !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .o3-material-surface,
+  .o3-sticky-bar {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* Reduced motion simulation toggle */
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Sticky frosted reader sub-toolbar */
+.o3-sticky-bar {
+  background: color-mix(in srgb, var(--o3-paper) 82%, transparent);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid color-mix(in srgb, var(--o3-ink) 10%, transparent);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+/* Crisp KaTeX tweaks */
+.o3-math .katex-display {
+  margin: 0.45em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25em 0.15em;
+}
+
+.o3-math .katex {
+  font-size: 1.03em;
+}
+
+/* Clean, calm bilingual translation rail (replaces noisy full-width dotted underline) */
+.o3-bilingual-zh {
+  font-family: var(--o3-typography-serif);
+  font-size: 0.94em;
+  line-height: 1.72;
+  color: color-mix(in srgb, var(--o3-ink) 86%, var(--o3-ink-muted));
+  border-left: 2px solid color-mix(in srgb, var(--o3-accent) 34%, transparent);
+  padding-left: 11px;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.o3-bilingual-zh:hover {
+  border-left-color: var(--o3-accent);
+}
+
+.o3-chinese-only .o3-bilingual-zh {
+  border-left: none;
+  padding-left: 0;
+  color: var(--o3-ink);
+}
+
+/* Subtle macOS ambient wallpaper orbs behind floating glass chrome */
+.o3-ambient-canvas {
+  background:
+    radial-gradient(640px 420px at 8% 12%, rgba(59, 130, 246, 0.16), transparent 68%),
+    radial-gradient(520px 380px at 14% 88%, rgba(99, 102, 241, 0.15), transparent 68%),
+    radial-gradient(460px 360px at 42% 96%, rgba(20, 184, 166, 0.11), transparent 70%),
+    var(--o3-canvas);
+}
+
+.dark .o3-ambient-canvas {
+  background:
+    radial-gradient(640px 420px at 8% 12%, rgba(59, 130, 246, 0.24), transparent 68%),
+    radial-gradient(540px 400px at 14% 88%, rgba(129, 140, 248, 0.22), transparent 68%),
+    radial-gradient(480px 360px at 42% 96%, rgba(45, 212, 191, 0.14), transparent 70%),
+    var(--o3-canvas);
+}
+
+[data-reduced-transparency="true"] .o3-ambient-canvas {
+  background: var(--o3-canvas) !important;
+}
+
+/* Keyframes */
+@keyframes o3-shake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-6px); }
+  36% { transform: translateX(5px); }
+  54% { transform: translateX(-4px); }
+  72% { transform: translateX(3px); }
+  88% { transform: translateX(-1px); }
+}
+
+.o3-shake {
+  animation: o3-shake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes o3-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.o3-rise {
+  animation: o3-rise 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes o3-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.o3-toast-in {
+  animation: o3-toast-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Only3UI — Liquid Glass Design System & AI4Paper Studio</title>
+    <meta
+      name="description"
+      content="Apple-native inspired Liquid Glass UI component library with WebGL2 refraction, SVG SDF live-DOM lenses, accessible material fallbacks, and the redesigned AI4Paper desktop workspace."
+    />
+    <script>
+      try {
+        const stored = localStorage.getItem('only3ui-theme')
+        const dark = stored === 'dark' || ((!stored || stored === 'system') && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

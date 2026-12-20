@@ -1,0 +1,45 @@
+/* Drop-in WKWebView reader/answer theme tokens compatible with AI4Paper's Article.html & Answer.html */
+@import './tokens.css';
+
+.only3-paper-prose {
+  font-family: var(--o3-typography-serif);
+  color: var(--o3-ink);
+  background: var(--o3-paper);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+.only3-paper-prose .zh {
+  font-family: var(--o3-typography-serif);
+  font-size: 0.95em;
+  text-decoration: underline dotted var(--o3-reading-dot);
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.25em;
+  text-decoration-skip-ink: none;
+}
+
+.only3-paper-prose.chinese .zh {
+  text-decoration: none;
+}
+
+.only3-paper-prose .ref-link {
+  color: var(--o3-reading-link);
+  text-decoration: none;
+}
+
+.only3-paper-prose .ref-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.only3-paper-prose mark.method {
+  background: var(--o3-emphasis-method);
+  border-radius: 3px;
+  padding-inline: 2px;
+}
+
+.only3-paper-prose mark.result {
+  background: var(--o3-emphasis-result);
+  border-radius: 3px;
+  padding-inline: 2px;
+}
