@@ -42,7 +42,9 @@ import {
   GlassLoupe,
   GlassMusicMiniBar,
   GlassNotificationStack,
+  GlassOrbBadge,
   GlassPagination,
+  GlassParticleOrb,
   GlassPricingCard,
   GlassSearch,
   GlassStatsWidget,
@@ -54,6 +56,7 @@ import {
   GlassUnfoldPopoverTrigger,
   GlassWeatherWidget,
   type GlassSearchLayer,
+  type ParticleOrbState,
 } from '@/components'
 
 export interface ExpandedStageDef {
@@ -275,6 +278,71 @@ function UpstreamPopupsDemo() {
   )
 }
 
+const ORB_STATES: { id: ParticleOrbState; label: string; hint: string }[] = [
+  { id: 'idle', label: '待机', hint: '深海冰蓝' },
+  { id: 'listening', label: '聆听', hint: '波纹扩散' },
+  { id: 'thinking', label: '思考', hint: '高速汇聚' },
+  { id: 'speaking', label: '回应', hint: '声频脉冲' },
+  { id: 'done', label: '完成', hint: '翠绿对勾' },
+  { id: 'error', label: '出错', hint: '珊瑚红警戒' },
+]
+
+function ParticleOrbDemo() {
+  const [orbState, setOrbState] = useState<ParticleOrbState>('idle')
+  const [lines, setLines] = useState(true)
+  const meta = ORB_STATES.find((s) => s.id === orbState) ?? ORB_STATES[0]
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <div className="relative flex h-[226px] w-full flex-col items-center justify-center overflow-hidden rounded-[18px] border border-[var(--o3-hairline)] bg-[radial-gradient(circle_at_50%_46%,#FFFFFF_0%,#E9EFF8_80%)] dark:bg-[radial-gradient(circle_at_50%_48%,#0E1D36_0%,#060A12_78%)]">
+        <GlassParticleOrb state={orbState} tone="ice" size={196} showLines={lines} />
+        <div className="absolute top-3 left-3">
+          <GlassOrbBadge
+            state={orbState}
+            tone="ice"
+            label={`助手 · ${meta.label}`}
+            hint={meta.hint}
+            onClick={() => {
+              const idx = (ORB_STATES.findIndex((s) => s.id === orbState) + 1) % ORB_STATES.length
+              setOrbState(ORB_STATES[idx].id)
+            }}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => setLines((v) => !v)}
+          className="absolute top-3 right-3 cursor-pointer rounded-full border border-[var(--o3-hairline)] bg-[var(--o3-paper)]/80 px-2.5 py-1 text-[10.5px] font-medium text-[var(--o3-ink-muted)] backdrop-blur-md hover:text-[var(--o3-ink)]"
+        >
+          {lines ? '连线：开' : '连线：关'}
+        </button>
+        <span className="pointer-events-none absolute bottom-3 text-[10.5px] font-medium text-[#1D1D1F]/62 dark:text-white/62">
+          移动光标倾斜视角 · 点击球体触发脉冲波
+        </span>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
+        {ORB_STATES.map((s) => {
+          const active = s.id === orbState
+          return (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setOrbState(s.id)}
+              className={`cursor-pointer rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+                active
+                  ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
+                  : 'bg-black/[0.05] text-[var(--o3-ink-muted)] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.14]'
+              }`}
+            >
+              {s.label}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 export function buildExpandedStages(push: (t: { title: string; kind?: 'info' | 'success' }) => void): ExpandedStageDef[] {
   return [
     {
@@ -405,6 +473,17 @@ export function buildExpandedStages(push: (t: { title: string; kind?: 'info' | '
           <UpstreamPopupsDemo />
         </div>
       ),
+    },
+    {
+      id: 'jarvis-particle-orb',
+      category: 'motion',
+      verb: 'Presence',
+      title: 'GlassParticleOrb & GlassOrbBadge',
+      swift: '3D Fibonacci Particle Core',
+      desc: '参考贾维斯全息核的 3D 粒子球（4 层 620 粒 + 刻度轨道环 + 极向扫描光带）：默认深海冰蓝，颜色与动效随待机/聆听/思考/回应/完成/出错自动切换，支持鼠标倾斜、点击脉冲与外部 audioLevel 输入。',
+      snippet: `<GlassParticleOrb state="idle" tone="ice" size={180} />\n<GlassOrbBadge state="thinking" label="思考中" />`,
+      backdrop: 'plain',
+      render: () => <ParticleOrbDemo />,
     },
     {
       id: 'samasante-loupe',

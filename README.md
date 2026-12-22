@@ -8,7 +8,7 @@
 
 ## 视图结构
 
-1. **组件素材库（默认首页，`src/components/`）**：统一融合与扩充后的主素材库，按 7 大分类组织，共 **38 组交互展台**，覆盖基础控件、融合原版动效组件、桌面小组件、浮层与光学透镜。
+1. **组件素材库（默认首页，`src/components/`）**：统一融合与扩充后的主素材库，按 7 大分类组织，共 **39 组交互展台**，覆盖基础控件、融合原版动效组件、桌面小组件、浮层与光学/粒子球组件。
 2. **原版对照（`src/app/upstream/` & `src/vendor/`）**：原样保留 3 个 MIT 开源项目源码与许可证文件（22 组未改动演示），方便与融合组件逐项对照。
 3. **AI4Paper 拆分预览（`src/app/ai4paper/`）**：复用 Only3UI 组件拆分为 6 个独立模块预览与完整工作台。
 4. **光学实验室（`src/app/lab/`）**：实时调节折射强度、边缘倒角、雾化模糊与色散等参数。
@@ -21,7 +21,7 @@
 - **卡片与容器**：`GlassCard`（另有 `GlassLiveCard`）、`GlassCarousel`（融合原版弹簧与景深模糊）、`GlassAccordion`（融合原版分离瓦片）、`GlassSplitPane`、`GlassDrawer`
 - **通用小组件**：`GlassMediaPlayer`、`GlassMusicMiniBar`（新增）、`GlassWeatherWidget`（新增）、`GlassStatsWidget`（新增）、`GlassCalendarWidget`（新增）、`GlassControlCenter`（新增）、`GlassNotificationStack`（新增）、`GlassPricingCard`（新增）、`GlassDateReel`（融合原版惯性滚轮 + `GlassFullDateReel`）、`GlassSkeleton` / `GlassSkeletonCard`、`GlassFloatingBar`
 - **浮层与反馈**：`GlassCommandPalette`（`⌘K`）、`GlassPopover`（另有 `GlassUnfoldPopover*`）、`GlassDropdownMenu`（居中变形下拉）、`GlassMenu`（另有 `GlassGrowMenu*` 子菜单）、`GlassTooltip`、`GlassDialog`（另有 `GlassNativeDialog*` / `createConfirm`）、`GlassToastProvider`（融合原版 `GlassToaster` 与 `gatherPage` 涟漪）、`GlassAlertBanner`、`GlassProgress`、`GlassContextRing`、`GlassBadge`、`GlassRefractiveBadge`、`GlassChip`、`GlassAvatar`
-- **动效与光学**：`GlassTiltCard`、`GlassSwap`、`o3-stagger-in`、`o3-text-shimmer`、`GlassSvgLens`、`GlassLoupe`（封装 `samasante/liquid-glass`）
+- **动效与光学**：`GlassParticleOrb` & `GlassOrbBadge`（深海冰蓝 3D 粒子球 + 6 状态色效与动效）、`GlassTiltCard`、`GlassSwap`、`o3-stagger-in`、`o3-text-shimmer`、`GlassSvgLens`、`GlassLoupe`（封装 `samasante/liquid-glass`）
 
 ## 目录布局
 
@@ -34,7 +34,7 @@ src/
     samasante-liquid-glass/
     rdev-liquid-glass/
   app/
-    gallery/         # 组件素材库展台（38 组）
+    gallery/         # 组件素材库展台（39 组）
     upstream/        # 原版对照展台（22 组）
     ai4paper/        # AI4Paper 拆分预览与工作台
     lab/             # 光学实验室
