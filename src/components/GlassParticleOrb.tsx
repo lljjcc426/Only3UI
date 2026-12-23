@@ -10,13 +10,15 @@ export interface GlassParticleOrbProps {
   state?: ParticleOrbState
   /** Default resting palette (defaults to deep-sea ice blue `ice`). */
   tone?: ParticleOrbTone
-  /** Rendered diameter in CSS px. Automatically scales particle density and ring detail. */
+  /** Rendered layout diameter in CSS px. Automatically scales particle density. */
   size?: number
   /** Show sparse holographic neighbor lines on the primary shell. */
   showLines?: boolean
+  /** Hover magnetic field polarity when `interactive` is enabled. */
+  hoverMode?: 'attract' | 'repel'
   /** Optional external audio amplitude (0..1) used during listening / speaking states. */
   audioLevel?: number
-  /** Enable pointer parallax tilt and click shockwave ripple. */
+  /** Enable hover magnetism, click surface ripple, and elastic drag-to-stretch & spin. */
   interactive?: boolean
   /** Override automatic theme adaptation ('auto' reads Only3UI resolvedTheme). */
   surface?: 'auto' | 'dark' | 'light'
@@ -37,13 +39,24 @@ interface ShellPoint {
   seed: number
 }
 
+interface Vec3 {
+  x: number
+  y: number
+  z: number
+}
+
+interface Wave {
+  ox: Vec3
+  age: number
+}
+
 interface PaletteSpec {
   primary: [number, number, number]
   bright: [number, number, number]
   deep: [number, number, number]
 }
 
-// Precomputed deterministic 4-shell particle geometry (620 pts total)
+// Deterministic sphere-only geometry: inner core (96) + outer Fibonacci shell (280) = 376 pts
 function makeShell(count: number, radius: number, seedOffset = 0): ShellPoint[] {
   const pts: ShellPoint[] = []
   const ga = Math.PI * (3 - Math.sqrt(5))
@@ -64,32 +77,8 @@ function makeShell(count: number, radius: number, seedOffset = 0): ShellPoint[] 
   return pts
 }
 
-function makeEquatorial(count: number, radius: number): ShellPoint[] {
-  const pts: ShellPoint[] = []
-  for (let i = 0; i < count; i++) {
-    const a = (i / count) * Math.PI * 2
-    const jitterY = Math.sin(i * 11.3) * 0.032
-    const rr = radius + Math.cos(i * 7.7) * 0.035
-    pts.push({
-      x: Math.cos(a) * rr,
-      y: jitterY,
-      z: Math.sin(a) * rr,
-      lat: jitterY,
-      lon: a,
-      size: i % 5 === 0 ? 1.55 : 0.75,
-      seed: (i * 0.317) % 1,
-    })
-  }
-  return pts
-}
-
-const CORE_PTS = makeShell(110, 0.34, 1.1)
+const CORE_PTS = makeShell(96, 0.34, 1.1)
 const SHELL_PTS = makeShell(280, 0.96, 0.0)
-const RING_PTS = makeEquatorial(140, 1.17)
-const DUST_PTS = makeShell(90, 1.24, 2.7).map((p) => {
-  const mult = 0.88 + p.seed * 0.28
-  return { ...p, x: p.x * mult, y: p.y * mult, z: p.z * mult, size: 0.45 + p.seed * 0.65 }
-})
 
 const EDGES: Array<[number, number]> = []
 for (let i = 0; i < SHELL_PTS.length; i++) {
@@ -126,14 +115,14 @@ const BASE_TONES: Record<ParticleOrbTone, { dark: PaletteSpec; light: PaletteSpe
 
 const STATE_PARAMS: Record<
   ParticleOrbState,
-  { speed: number; amp: number; core: number; scanSpeed: number; jitter: number; palette?: { dark: PaletteSpec; light: PaletteSpec } }
+  { baseSpin: number; amp: number; core: number; scanSpeed: number; jitter: number; palette?: { dark: PaletteSpec; light: PaletteSpec } }
 > = {
-  idle: { speed: 0.45, amp: 0.025, core: 1.0, scanSpeed: 0.55, jitter: 0 },
+  idle: { baseSpin: 0.3, amp: 0.022, core: 1.0, scanSpeed: 0.52, jitter: 0 },
   listening: {
-    speed: 0.92,
-    amp: 0.088,
-    core: 1.15,
-    scanSpeed: 1.15,
+    baseSpin: 0.54,
+    amp: 0.08,
+    core: 1.14,
+    scanSpeed: 1.1,
     jitter: 0,
     palette: {
       dark: { primary: [56, 189, 248], bright: [224, 248, 255], deep: [10, 132, 255] },
@@ -141,32 +130,32 @@ const STATE_PARAMS: Record<
     },
   },
   thinking: {
-    speed: 2.05,
-    amp: 0.055,
-    core: 0.78,
-    scanSpeed: 2.4,
-    jitter: 0.012,
+    baseSpin: 1.4,
+    amp: 0.048,
+    core: 0.8,
+    scanSpeed: 2.1,
+    jitter: 0.01,
     palette: {
       dark: { primary: [110, 128, 255], bright: [226, 232, 255], deep: [67, 56, 202] },
       light: { primary: [79, 70, 229], bright: [49, 46, 129], deep: [0, 122, 255] },
     },
   },
   speaking: {
-    speed: 1.35,
-    amp: 0.165,
-    core: 1.24,
-    scanSpeed: 1.5,
-    jitter: 0.008,
+    baseSpin: 0.82,
+    amp: 0.15,
+    core: 1.22,
+    scanSpeed: 1.45,
+    jitter: 0.006,
     palette: {
       dark: { primary: [82, 210, 255], bright: [236, 252, 255], deep: [30, 118, 240] },
       light: { primary: [0, 114, 235], bright: [12, 62, 148], deep: [48, 176, 199] },
     },
   },
   done: {
-    speed: 0.55,
+    baseSpin: 0.34,
     amp: 0.012,
     core: 0.96,
-    scanSpeed: 0.6,
+    scanSpeed: 0.58,
     jitter: 0,
     palette: {
       dark: { primary: [52, 211, 118], bright: [208, 255, 224], deep: [20, 148, 86] },
@@ -174,11 +163,11 @@ const STATE_PARAMS: Record<
     },
   },
   error: {
-    speed: 1.5,
-    amp: 0.07,
-    core: 1.08,
-    scanSpeed: 2.6,
-    jitter: 0.095,
+    baseSpin: 0.72,
+    amp: 0.068,
+    core: 1.06,
+    scanSpeed: 2.2,
+    jitter: 0.075,
     palette: {
       dark: { primary: [255, 82, 72], bright: [255, 216, 212], deep: [192, 42, 36] },
       light: { primary: [220, 38, 38], bright: [153, 27, 27], deep: [185, 28, 28] },
@@ -219,76 +208,60 @@ function rgba(rgb: [number, number, number], a: number) {
   return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.max(0, Math.min(1, a))})`
 }
 
-function rot3(p: { x: number; y: number; z: number }, ay: number, ax: number) {
+function rot3(x: number, y: number, z: number, ay: number, ax: number): Vec3 {
   const cy = Math.cos(ay)
   const sy = Math.sin(ay)
-  const x1 = p.x * cy - p.z * sy
-  const z1 = p.x * sy + p.z * cy
+  const x1 = x * cy - z * sy
+  const z1 = x * sy + z * cy
   const cx = Math.cos(ax)
   const sx = Math.sin(ax)
-  return { x: x1, y: p.y * cx - z1 * sx, z: p.y * sx + z1 * cx }
+  return { x: x1, y: y * cx - z1 * sx, z: y * sx + z1 * cx }
 }
 
-function drawGimbal(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  rx: number,
-  ry: number,
-  tilt: number,
-  angle: number,
-  rgb: [number, number, number],
-  lightMode: boolean,
-  detailed: boolean,
-) {
-  ctx.save()
-  ctx.translate(cx, cy)
-  ctx.rotate(tilt)
+function invRot3(x: number, y: number, z: number, ay: number, ax: number): Vec3 {
+  const cx = Math.cos(-ax)
+  const sx = Math.sin(-ax)
+  const y1 = y * cx - z * sx
+  const z1 = y * sx + z * cx
+  const cy = Math.cos(-ay)
+  const sy = Math.sin(-ay)
+  return { x: x * cy - z1 * sy, y: y1, z: x * sy + z1 * cy }
+}
 
-  ctx.strokeStyle = rgba(rgb, lightMode ? 0.16 : 0.22)
-  ctx.lineWidth = detailed ? 1.0 : 0.75
-  ctx.beginPath()
-  ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2)
-  ctx.stroke()
-
-  const segs = detailed ? 3 : 2
-  for (let i = 0; i < segs; i++) {
-    const start = angle + (i * Math.PI * 2) / segs
-    ctx.strokeStyle = rgba(rgb, lightMode ? 0.55 : 0.74)
-    ctx.lineWidth = detailed ? 2.0 : 1.25
-    ctx.beginPath()
-    ctx.ellipse(0, 0, rx, ry, 0, start, start + 0.72)
-    ctx.stroke()
+// Smooth C-infinity incompressible stretch along (sx, sy) with mild convex teardrop bias.
+// Keeps the silhouette rounded and prevents flat D-shape folding at any pull angle.
+function deformVolumePreserving(rx: number, ry: number, rz: number, sx: number, sy: number) {
+  const mag = Math.hypot(sx, sy)
+  if (mag < 0.001) return { x: rx, y: ry, z: rz, bulge: 0 }
+  const ux = sx / mag
+  const uy = sy / mag
+  const para = rx * ux + ry * uy
+  const px = rx - para * ux
+  const py = ry - para * uy
+  const elong = 1 + 0.36 * Math.tanh(mag * 0.85)
+  const perp = 1 / Math.sqrt(elong)
+  const teardrop = 1 + 0.11 * Math.tanh(mag * 0.7) * Math.tanh(para * 1.1)
+  const newPara = para * elong
+  return {
+    x: ux * newPara + px * perp * teardrop,
+    y: uy * newPara + py * perp * teardrop,
+    z: rz * perp * teardrop,
+    bulge: Math.max(0, para) * Math.tanh(mag * 0.85),
   }
-
-  if (detailed) {
-    const ticks = 48
-    ctx.lineWidth = 0.9
-    for (let i = 0; i < ticks; i++) {
-      const a = (i / ticks) * Math.PI * 2 - angle * 0.4
-      const major = i % 6 === 0
-      const inner = major ? 0.93 : 0.97
-      const outer = major ? 1.06 : 1.02
-      ctx.strokeStyle = rgba(rgb, major ? (lightMode ? 0.48 : 0.56) : lightMode ? 0.20 : 0.24)
-      ctx.beginPath()
-      ctx.moveTo(Math.cos(a) * rx * inner, Math.sin(a) * ry * inner)
-      ctx.lineTo(Math.cos(a) * rx * outer, Math.sin(a) * ry * outer)
-      ctx.stroke()
-    }
-  }
-  ctx.restore()
 }
 
 /**
- * GlassParticleOrb — JARVIS-inspired 3D Fibonacci particle core with 4 structural shells
- * (nucleus, primary shell, equatorial data ring, atmospheric dust), HUD gimbal ticks,
- * latitude scan wave, state-driven color/motion choreography, pointer tilt, and click pulse.
+ * GlassParticleOrb — sphere-only 3D Fibonacci particle core (nucleus + primary shell +
+ * sparse lattice lines, 376 particles). Supports state-driven deep-sea ice blue / semantic
+ * color & motion choreography, hover magnetism, click surface ripple, and unified
+ * volume-preserving elastic drag-to-stretch with inertial spin and damped rebound.
  */
 export function GlassParticleOrb({
   state = 'idle',
   tone = 'ice',
   size = 180,
   showLines = true,
+  hoverMode = 'attract',
   audioLevel,
   interactive = true,
   surface = 'auto',
@@ -298,39 +271,60 @@ export function GlassParticleOrb({
   'aria-label': ariaLabel = 'AI 粒子球状态指示器',
 }: GlassParticleOrbProps) {
   const { resolvedTheme, reducedMotion, reducedTransparency } = useOnly3UI()
+  const hostRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const lightMode = surface === 'auto' ? resolvedTheme === 'light' : surface === 'light'
+  const detailed = size >= 96
+  const medium = size >= 40
+  const pad = interactive && detailed ? Math.round(size * 0.65) : 0
 
   const refs = useRef({
     state,
     tone,
     showLines,
+    hoverMode,
     audioLevel,
     lightMode,
     reducedMotion,
     t: 0,
+    angleY: 0,
+    angleX: 0.26,
+    omegaY: STATE_PARAMS[state].baseSpin,
+    omegaX: 0,
     sAmp: STATE_PARAMS[state].amp,
-    sSpeed: STATE_PARAMS[state].speed,
     sCore: STATE_PARAMS[state].core,
     sJitter: STATE_PARAMS[state].jitter,
-    tiltX: 0,
-    tiltY: 0,
-    targetTiltX: 0,
-    targetTiltY: 0,
-    shockwave: -1,
+    body: { x: 0, y: 0, vx: 0, vy: 0 },
+    coreLag: { x: 0, y: 0, vx: 0, vy: 0 },
+    pull: { x: 0, y: 0, vx: 0, vy: 0 },
+    corePull: { x: 0, y: 0, vx: 0, vy: 0 },
+    pointerInside: false,
+    ptrX: 0,
+    ptrY: 0,
+    prevPtrX: 0,
+    prevPtrY: 0,
+    dragging: false,
+    dragMoved: false,
+    dragStartX: 0,
+    dragStartY: 0,
+    dragVelX: 0,
+    dragVelY: 0,
+    waves: [] as Wave[],
     shakeT: 0,
     prevState: state,
   })
 
-  // Keep latest props available without restarting rAF loop
   if (refs.current.prevState !== state) {
     if (state === 'error') refs.current.shakeT = 0
-    if (state === 'done' || state === 'listening') refs.current.shockwave = 0
+    if (state === 'done' || state === 'listening' || state === 'thinking') {
+      refs.current.waves.push({ ox: { x: 0, y: 0, z: 1 }, age: 0 })
+    }
     refs.current.prevState = state
   }
   refs.current.state = state
   refs.current.tone = tone
   refs.current.showLines = showLines
+  refs.current.hoverMode = hoverMode
   refs.current.audioLevel = audioLevel
   refs.current.lightMode = lightMode
   refs.current.reducedMotion = reducedMotion
@@ -341,113 +335,173 @@ export function GlassParticleOrb({
     const ctx = cv.getContext('2d')
     if (!ctx) return
 
+    const cw = size + pad * 2
+    const ch = size + pad * 2
     const dpr = Math.min(2, window.devicePixelRatio || 1)
-    cv.width = Math.round(size * dpr)
-    cv.height = Math.round(size * dpr)
+    cv.width = Math.round(cw * dpr)
+    cv.height = Math.round(ch * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-    const detailed = size >= 96
-    const medium = size >= 40
+    const scale = size * 0.305
+    const fov = 3.2
     let rafId = 0
+    let lastTs = performance.now()
 
-    const draw = () => {
+    const draw = (now = performance.now()) => {
       const r = refs.current
+      const rawDt = (now - lastTs) / 1000
+      lastTs = now
+      const dt = Math.min(0.032, Math.max(0.004, rawDt))
+      const k60 = dt / 0.016
+
       const st = STATE_PARAMS[r.state]
       const targetAmp = r.audioLevel !== undefined ? Math.max(0.02, r.audioLevel * 0.24) : st.amp
-      r.sAmp += (targetAmp - r.sAmp) * 0.09
-      r.sSpeed += (st.speed - r.sSpeed) * 0.08
-      r.sCore += (st.core - r.sCore) * 0.08
-      r.sJitter += (st.jitter - r.sJitter) * 0.1
-      r.tiltX += (r.targetTiltX - r.tiltX) * 0.09
-      r.tiltY += (r.targetTiltY - r.tiltY) * 0.09
+      r.sAmp += (targetAmp - r.sAmp) * (1 - Math.pow(0.92, k60))
+      r.sCore += (st.core - r.sCore) * (1 - Math.pow(0.92, k60))
+      r.sJitter += (st.jitter - r.sJitter) * (1 - Math.pow(0.9, k60))
 
       if (!r.reducedMotion) {
-        r.t += 0.016 * r.sSpeed
-        r.shakeT += 0.04
-        if (r.shockwave >= 0) {
-          r.shockwave += 0.026
-          if (r.shockwave > 1) r.shockwave = -1
+        r.t += dt
+        r.shakeT += 0.04 * k60
+
+        const restY = st.baseSpin
+        r.omegaY = restY + (r.omegaY - restY) * Math.pow(r.dragging ? 0.9 : 0.968, k60)
+        r.omegaX *= Math.pow(r.dragging ? 0.9 : 0.955, k60)
+        r.angleY += r.omegaY * dt
+        r.angleX += r.omegaX * dt
+        if (!r.dragging) {
+          const restX = 0.26 + Math.sin(r.t * 0.34) * 0.1
+          r.angleX += (restX - r.angleX) * (1 - Math.pow(0.978, k60))
+        } else {
+          r.angleX = Math.max(-1.05, Math.min(1.05, r.angleX))
+        }
+
+        let targetBodyX = 0
+        let targetBodyY = 0
+        let targetPullX = 0
+        let targetPullY = 0
+
+        if (interactive && r.dragging && r.dragMoved) {
+          const dx = (r.ptrX - r.dragStartX) / Math.max(1, scale)
+          const dy = (r.ptrY - r.dragStartY) / Math.max(1, scale)
+          const mag = Math.hypot(dx, dy)
+          targetBodyX = 0.72 * Math.tanh(Math.abs(dx) * 0.65) * Math.sign(dx)
+          targetBodyY = 0.18 * Math.tanh(Math.abs(dy) * 0.85) * Math.sign(dy)
+          const maxSafe = mag > 2.2 ? 2.2 / mag : 1
+          targetPullX = dx * maxSafe
+          targetPullY = dy * maxSafe
+        } else if (interactive && r.pointerInside) {
+          const hx = (r.ptrX - size / 2) / Math.max(1, scale)
+          const hy = (r.ptrY - size / 2) / Math.max(1, scale)
+          const hd = Math.hypot(hx, hy)
+          const sign = r.hoverMode === 'attract' ? 1 : -1
+          if (hd < 2.2) {
+            const w = Math.exp(-hd * hd * 0.45) * 0.14 * sign
+            targetBodyX = hx * w
+            targetBodyY = hy * w * 0.55
+            targetPullX = hx * w * 1.25
+            targetPullY = hy * w * 0.9
+          }
+        }
+
+        const bK = r.dragging ? 0.18 : 0.1
+        const bD = Math.pow(r.dragging ? 0.68 : 0.78, k60)
+        r.body.vx = (r.body.vx + (targetBodyX - r.body.x) * bK * k60) * bD
+        r.body.vy = (r.body.vy + (targetBodyY - r.body.y) * bK * k60) * bD
+        r.body.x += r.body.vx * k60
+        r.body.y += r.body.vy * k60
+
+        const pK = r.dragging ? 0.2 : 0.13
+        const pD = Math.pow(r.dragging ? 0.66 : 0.74, k60)
+        r.pull.vx = (r.pull.vx + (targetPullX - r.pull.x) * pK * k60) * pD
+        r.pull.vy = (r.pull.vy + (targetPullY - r.pull.y) * pK * k60) * pD
+        r.pull.x += r.pull.vx * k60
+        r.pull.y += r.pull.vy * k60
+
+        // Inner core trails slightly from inertia, then settles coaxially & elongated inside the shell
+        r.coreLag.vx = (r.coreLag.vx + (r.body.x * 0.96 - r.coreLag.x) * 0.105 * k60) * Math.pow(0.74, k60)
+        r.coreLag.vy = (r.coreLag.vy + (r.body.y * 0.96 - r.coreLag.y) * 0.105 * k60) * Math.pow(0.74, k60)
+        r.coreLag.x += r.coreLag.vx * k60
+        r.coreLag.y += r.coreLag.vy * k60
+
+        r.corePull.vx = (r.corePull.vx + (r.pull.x * 0.94 - r.corePull.x) * 0.135 * k60) * Math.pow(0.72, k60)
+        r.corePull.vy = (r.corePull.vy + (r.pull.y * 0.94 - r.corePull.y) * 0.135 * k60) * Math.pow(0.72, k60)
+        r.corePull.x += r.corePull.vx * k60
+        r.corePull.y += r.corePull.vy * k60
+
+        for (let i = r.waves.length - 1; i >= 0; i--) {
+          r.waves[i].age += 0.03 * k60
+          if (r.waves[i].age > 1.35) r.waves.splice(i, 1)
         }
       }
 
       const palSet = st.palette ?? BASE_TONES[r.tone]
       const pal = r.lightMode ? palSet.light : palSet.dark
 
-      ctx.clearRect(0, 0, size, size)
+      ctx.clearRect(0, 0, cw, ch)
       const shakeX =
         r.state === 'error' && !r.reducedMotion
           ? Math.sin(r.shakeT * 30) * Math.exp(-r.shakeT * 1.35) * (size * 0.024)
           : 0
-      const cx = size / 2 + shakeX
-      const cy = size / 2
-      const scale = size * 0.305
-      const fov = 3.2
+      const ox = cw / 2 + shakeX
+      const oy = ch / 2
+      const cx = ox + r.body.x * scale
+      const cy = oy + r.body.y * scale
+      const hcx = ox + r.coreLag.x * scale
+      const hcy = oy + r.coreLag.y * scale
 
       const glowMain = getGlowSprite(pal.primary, r.lightMode)
       const glowBright = getGlowSprite(pal.bright, r.lightMode)
+      const corePullMag = Math.hypot(r.corePull.x, r.corePull.y)
+      const coreElong = 1 + 0.36 * Math.tanh(corePullMag * 0.85)
+      const corePerp = 1 / Math.sqrt(coreElong)
+      const coreAng = Math.atan2(r.corePull.y, r.corePull.x)
 
-      // Atmospheric halo
-      const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, scale * 1.62)
+      // Ambient halo stretched coaxially with the inner core
+      ctx.save()
+      ctx.translate(hcx, hcy)
+      if (corePullMag > 0.01) {
+        ctx.rotate(coreAng)
+        ctx.scale(coreElong, corePerp)
+        ctx.rotate(-coreAng)
+      }
+      const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, scale * 1.62)
       halo.addColorStop(0, rgba(pal.primary, r.lightMode ? 0.16 : 0.36))
-      halo.addColorStop(0.42, rgba(pal.deep, r.lightMode ? 0.08 : 0.16))
+      halo.addColorStop(0.45, rgba(pal.deep, r.lightMode ? 0.08 : 0.15))
       halo.addColorStop(1, 'rgba(0,0,0,0)')
       ctx.fillStyle = halo
       ctx.beginPath()
-      ctx.arc(cx, cy, scale * 1.62, 0, Math.PI * 2)
+      ctx.arc(0, 0, scale * 1.62, 0, Math.PI * 2)
       ctx.fill()
+      ctx.restore()
 
-      if (detailed) {
-        if (!r.reducedMotion) {
-          const pulseProg = (r.t * 0.55) % 1
-          const pulseAlpha = (r.state === 'listening' ? 0.48 : 0.18) * (1 - pulseProg)
-          ctx.strokeStyle = rgba(pal.primary, pulseAlpha)
-          ctx.lineWidth = r.state === 'listening' ? 1.8 : 1.0
-          ctx.beginPath()
-          ctx.arc(cx, cy, scale * (1.18 + pulseProg * 0.52), 0, Math.PI * 2)
-          ctx.stroke()
-        }
-
-        ctx.strokeStyle = rgba(pal.primary, r.lightMode ? 0.22 : 0.20)
-        ctx.lineWidth = 1
-        ctx.setLineDash([4, 7])
-        ctx.beginPath()
-        ctx.arc(cx, cy, scale * 1.44, r.t * 0.12, r.t * 0.12 + Math.PI * 2)
-        ctx.stroke()
-        ctx.setLineDash([])
-      }
-
-      if (detailed && r.shockwave >= 0) {
-        const sr = scale * (0.35 + r.shockwave * 1.38)
-        ctx.strokeStyle = rgba(pal.bright, (1 - r.shockwave) * 0.85)
-        ctx.lineWidth = (1 - r.shockwave) * 3.5 + 0.5
-        ctx.beginPath()
-        ctx.arc(cx, cy, sr, 0, Math.PI * 2)
-        ctx.stroke()
-      }
-
-      const ay = r.t * 0.52 + r.tiltY * 0.9
-      const ax = 0.26 + Math.sin(r.t * 0.34) * 0.16 + r.tiltX * 0.7
       const scanY = Math.sin(r.t * st.scanSpeed)
-
-      if (medium) {
-        drawGimbal(ctx, cx, cy, scale * 1.28, scale * 0.38, -0.32 + r.tiltX * 0.25, r.t * 0.52, pal.primary, r.lightMode, detailed)
-        drawGimbal(ctx, cx, cy, scale * 1.18, scale * 0.30, 0.54 - r.tiltY * 0.2, -r.t * 0.64, pal.bright, r.lightMode, false)
-      }
-
       const projShell = SHELL_PTS.map((p) => {
-        const wave =
-          Math.sin(p.lat * 6.5 + r.t * 4.2) * r.sAmp * 0.65 +
-          Math.cos(p.lon * 4.0 - r.t * 3.1) * r.sAmp * 0.55
-        const swBoost =
-          r.shockwave >= 0
-            ? Math.max(0, 1 - Math.abs((p.lat + 1) * 0.5 - r.shockwave) * 4.5) * 0.18 * (1 - r.shockwave)
-            : 0
-        const jit = r.sJitter > 0 && !r.reducedMotion ? Math.sin(r.t * 28 + p.seed * 50) * r.sJitter : 0
-        const rad = (r.state === 'thinking' ? 0.86 + Math.sin(r.t * 5 + p.lon * 2) * 0.06 : 1) + wave + swBoost + jit
-        const rp = rot3({ x: p.x * rad, y: p.y * rad, z: p.z * rad }, ay, ax)
-        const persp = fov / (fov - rp.z)
+        let waveDisp =
+          Math.sin(p.lat * 6.5 + r.t * 3.8) * r.sAmp * 0.65 +
+          Math.cos(p.lon * 4.0 - r.t * 2.9) * r.sAmp * 0.55
+        let wHot = 0
+        for (const w of r.waves) {
+          const dot = Math.max(-1, Math.min(1, p.x * w.ox.x + p.y * w.ox.y + p.z * w.ox.z))
+          const angDist = Math.acos(dot) / Math.PI
+          const env = Math.exp(-Math.pow((angDist - w.age) * 5.2, 2)) * Math.max(0, 1 - w.age / 1.35)
+          waveDisp += Math.cos((angDist - w.age) * 14) * env * 0.15
+          wHot = Math.max(wHot, env)
+        }
+        const jit = r.sJitter > 0 && !r.reducedMotion ? Math.sin(r.t * 26 + p.seed * 50) * r.sJitter : 0
+        const rad = (r.state === 'thinking' ? 0.87 + Math.sin(r.t * 4.6 + p.lon * 2) * 0.05 : 1) + waveDisp + jit
+        const rp = rot3(p.x * rad, p.y * rad, p.z * rad, r.angleY, r.angleX)
+        const def = deformVolumePreserving(rp.x, rp.y, rp.z, r.pull.x, r.pull.y)
+        const persp = fov / (fov - def.z)
         const scanHit = Math.max(0, 1 - Math.abs(p.lat - scanY) * 4.2)
-        return { sx: cx + rp.x * scale * persp, sy: cy + rp.y * scale * persp, z: rp.z, size: p.size, scanHit }
+        return {
+          sx: cx + def.x * scale * persp,
+          sy: cy + def.y * scale * persp,
+          z: def.z,
+          size: p.size,
+          hot: Math.max(wHot, Math.min(0.8, def.bulge * 0.55)),
+          scanHit,
+        }
       })
 
       ctx.save()
@@ -460,9 +514,11 @@ export function GlassParticleOrb({
           const b = projShell[j]
           const avgZ = (a.z + b.z) * 0.5
           const scanBoost = Math.max(a.scanHit, b.scanHit)
-          const alpha = Math.max(0, (avgZ + 1) * 0.5) * (r.lightMode ? 0.16 : 0.24) + scanBoost * (r.lightMode ? 0.22 : 0.34)
+          const hotBoost = Math.max(a.hot, b.hot)
+          const alpha =
+            Math.max(0, (avgZ + 1) * 0.5) * (r.lightMode ? 0.16 : 0.24) + scanBoost * 0.26 + hotBoost * 0.28
           if (alpha < 0.04) continue
-          ctx.strokeStyle = rgba(scanBoost > 0.4 ? pal.bright : pal.primary, Math.min(0.65, alpha))
+          ctx.strokeStyle = rgba(hotBoost > 0.35 || scanBoost > 0.4 ? pal.bright : pal.primary, Math.min(0.72, alpha))
           ctx.beginPath()
           ctx.moveTo(a.sx, a.sy)
           ctx.lineTo(b.sx, b.sy)
@@ -470,45 +526,44 @@ export function GlassParticleOrb({
         }
       }
 
-      // Inner bright core plasma
-      const coreR = scale * 0.42 * r.sCore
+      // Inner bright core plasma (stretches coaxially and brightens slightly under tension)
       const doneDim = r.state === 'done' ? 0.55 : 1
-      const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 1.45)
-      coreGrad.addColorStop(0, r.lightMode ? rgba(pal.primary, 0.55 * doneDim) : rgba([255, 255, 255], 0.92 * doneDim))
-      coreGrad.addColorStop(0.35, rgba(pal.primary, (r.lightMode ? 0.24 : 0.58) * doneDim))
+      const tensionBoost = 1 + 0.2 * Math.tanh(corePullMag * 0.85)
+      const coreR = scale * 0.42 * r.sCore
+      ctx.save()
+      ctx.translate(hcx, hcy)
+      if (corePullMag > 0.01) {
+        ctx.rotate(coreAng)
+        ctx.scale(coreElong, corePerp)
+        ctx.rotate(-coreAng)
+      }
+      const coreGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, coreR * 1.45)
+      coreGrad.addColorStop(
+        0,
+        r.lightMode
+          ? rgba(pal.primary, Math.min(0.85, 0.55 * doneDim * tensionBoost))
+          : rgba([255, 255, 255], Math.min(1, 0.92 * doneDim * tensionBoost)),
+      )
+      coreGrad.addColorStop(0.35, rgba(pal.primary, Math.min(0.85, (r.lightMode ? 0.24 : 0.58) * doneDim * tensionBoost)))
       coreGrad.addColorStop(1, 'rgba(0,0,0,0)')
       ctx.fillStyle = coreGrad
       ctx.beginPath()
-      ctx.arc(cx, cy, coreR * 1.45, 0, Math.PI * 2)
+      ctx.arc(0, 0, coreR * 1.45, 0, Math.PI * 2)
       ctx.fill()
+      ctx.restore()
 
       const coreCount = detailed ? CORE_PTS.length : medium ? 40 : 20
       for (let i = 0; i < coreCount; i++) {
         const p = CORE_PTS[i]
-        const sc = r.sCore * (1 + Math.sin(r.t * 4.6 + p.seed * 14) * 0.09)
-        const rp = rot3({ x: p.x * sc, y: p.y * sc, z: p.z * sc }, -ay * 1.7, -ax * 1.1)
-        const persp = fov / (fov - rp.z)
-        const px = cx + rp.x * scale * persp
-        const py = cy + rp.y * scale * persp
-        const depth = (rp.z + 1) * 0.5
-        const spSize = (detailed ? 5.0 : medium ? 2.6 : 2.0) * (0.65 + depth * 0.7)
-        ctx.globalAlpha = r.lightMode ? 0.35 + depth * 0.55 : 0.45 + depth * 0.55
+        const sc = r.sCore * (1 + Math.sin(r.t * 4.2 + p.seed * 14) * 0.08)
+        const rp = rot3(p.x * sc, p.y * sc, p.z * sc, -r.angleY * 1.5, -r.angleX * 0.85)
+        const def = deformVolumePreserving(rp.x, rp.y, rp.z, r.corePull.x, r.corePull.y)
+        const persp = fov / (fov - def.z)
+        const px = hcx + def.x * scale * persp
+        const py = hcy + def.y * scale * persp
+        const spSize = (detailed ? 5.0 : medium ? 2.6 : 2.0) * (0.65 + (def.z + 1) * 0.35) * (1 + 0.14 * Math.tanh(corePullMag * 0.8))
+        ctx.globalAlpha = Math.min(1, (0.4 + (def.z + 1) * 0.3) * tensionBoost)
         ctx.drawImage(glowBright, px - spSize / 2, py - spSize / 2, spSize, spSize)
-      }
-
-      if (medium) {
-        const step = detailed ? 1 : 3
-        for (let i = 0; i < RING_PTS.length; i += step) {
-          const p = RING_PTS[i]
-          const rp = rot3(p, r.t * 0.9 + r.tiltY * 0.5, -0.32 + r.tiltX * 0.25)
-          const persp = fov / (fov - rp.z)
-          const px = cx + rp.x * scale * persp
-          const py = cy + rp.y * scale * persp
-          const depth = Math.max(0, Math.min(1, (rp.z + 1.2) / 2.4))
-          const spSize = (detailed ? 4.3 : 2.2) * p.size * (0.55 + depth * 0.75)
-          ctx.globalAlpha = (r.lightMode ? 0.28 : 0.22) + depth * 0.68
-          ctx.drawImage(p.size > 1.2 ? glowBright : glowMain, px - spSize / 2, py - spSize / 2, spSize, spSize)
-        }
       }
 
       projShell.sort((a, b) => a.z - b.z)
@@ -516,30 +571,52 @@ export function GlassParticleOrb({
       for (let i = 0; i < projShell.length; i += shellStep) {
         const p = projShell[i]
         const depth = Math.max(0, Math.min(1, (p.z + 1) * 0.5))
-        const spSize = (detailed ? 6.6 : medium ? 3.4 : 2.4) * (0.5 + depth * 0.85) * (0.7 + p.size * 0.35 + p.scanHit * 0.65)
-        ctx.globalAlpha = (r.lightMode ? 0.18 : 0.14) + depth * 0.82 + p.scanHit * 0.22
-        ctx.drawImage(depth > 0.68 || p.scanHit > 0.45 ? glowBright : glowMain, p.sx - spSize / 2, p.sy - spSize / 2, spSize, spSize)
-      }
-
-      if (detailed) {
-        for (const p of DUST_PTS) {
-          const rp = rot3(p, -r.t * 0.18 + r.tiltY * 0.25, r.t * 0.08 + r.tiltX * 0.25)
-          const persp = fov / (fov - rp.z)
-          const px = cx + rp.x * scale * persp
-          const py = cy + rp.y * scale * persp
-          const depth = Math.max(0, Math.min(1, (rp.z + 1.4) / 2.8))
-          const spSize = 4.4 * p.size
-          ctx.globalAlpha = (r.lightMode ? 0.18 : 0.25) * depth
-          ctx.drawImage(glowMain, px - spSize / 2, py - spSize / 2, spSize, spSize)
-        }
+        const spSize =
+          (detailed ? 6.6 : medium ? 3.4 : 2.4) *
+          (0.5 + depth * 0.85) *
+          (0.7 + p.size * 0.35 + p.scanHit * 0.55 + p.hot * 0.45)
+        ctx.globalAlpha = Math.min(1, (r.lightMode ? 0.18 : 0.16) + depth * 0.82 + p.scanHit * 0.2 + p.hot * 0.22)
+        ctx.drawImage(
+          depth > 0.68 || p.scanHit > 0.45 || p.hot > 0.5 ? glowBright : glowMain,
+          p.sx - spSize / 2,
+          p.sy - spSize / 2,
+          spSize,
+          spSize,
+        )
       }
 
       ctx.restore()
 
+      // Subtle origin anchor & dashed tether rendered above glow fog during active stretch
+      const bMag = Math.hypot(r.body.x, r.body.y)
+      if (interactive && detailed && bMag > 0.08 && r.dragging && r.dragMoved) {
+        ctx.save()
+        const tetherColor: [number, number, number] = r.lightMode ? [37, 99, 235] : [147, 197, 253]
+        const tetherAlpha = Math.min(r.lightMode ? 0.38 : 0.48, bMag * 0.72)
+        ctx.strokeStyle = rgba(tetherColor, tetherAlpha)
+        ctx.lineWidth = 1.2
+        ctx.setLineDash([4, 4])
+        ctx.beginPath()
+        ctx.moveTo(ox, oy)
+        ctx.lineTo(cx, cy)
+        ctx.stroke()
+        ctx.setLineDash([])
+        ctx.strokeStyle = rgba(tetherColor, tetherAlpha * 0.9)
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        ctx.arc(ox, oy, 5.5, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.fillStyle = rgba(tetherColor, Math.min(0.85, tetherAlpha * 1.4))
+        ctx.beginPath()
+        ctx.arc(ox, oy, 2.2, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.restore()
+      }
+
       if (r.state === 'done' && showCheck) {
         ctx.save()
         ctx.strokeStyle = r.lightMode ? '#15803D' : '#FFFFFF'
-        ctx.shadowColor = r.lightMode ? 'rgba(255,255,255,0.8)' : 'rgba(4,47,36,0.9)'
+        ctx.shadowColor = r.lightMode ? 'rgba(255,255,255,0.85)' : 'rgba(4,47,36,0.9)'
         ctx.shadowBlur = detailed ? 10 : 4
         ctx.lineWidth = detailed ? 4.4 : medium ? 2.5 : 1.8
         ctx.lineCap = 'round'
@@ -558,9 +635,9 @@ export function GlassParticleOrb({
       }
     }
 
-    draw()
+    rafId = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(rafId)
-  }, [size, reducedMotion, showCheck, lightMode])
+  }, [size, pad, detailed, medium, interactive, reducedMotion, showCheck, lightMode])
 
   if (reducedTransparency) {
     const colorMap: Record<ParticleOrbState, string> = {
@@ -576,52 +653,126 @@ export function GlassParticleOrb({
         role="img"
         aria-label={ariaLabel}
         style={{ width: size, height: size }}
-        className={cn('inline-flex shrink-0 items-center justify-center rounded-full border-2 border-white/70 shadow-sm', colorMap[state], className)}
+        className={cn(
+          'inline-flex shrink-0 items-center justify-center rounded-full border-2 border-white/70 shadow-sm',
+          colorMap[state],
+          className,
+        )}
       />
     )
   }
 
+  const endPointer = (e: React.PointerEvent<HTMLDivElement>) => {
+    const r = refs.current
+    if (!r.dragging) return
+    r.dragging = false
+    const host = hostRef.current
+    if (!host) return
+    const rect = host.getBoundingClientRect()
+    const scale = Math.max(1, size * 0.305)
+    if (!r.dragMoved) {
+      const px = e.clientX - rect.left
+      const py = e.clientY - rect.top
+      const nx = (px - size / 2) / scale
+      const ny = (py - size / 2) / scale
+      const d2 = nx * nx + ny * ny
+      const nz = d2 < 1 ? Math.sqrt(1 - d2) : 0
+      const len = Math.hypot(nx, ny, nz) || 1
+      r.waves.push({ ox: invRot3(nx / len, ny / len, nz / len, r.angleY, r.angleX), age: 0 })
+      r.body.vx += nx * 0.05
+      r.body.vy += ny * 0.05
+      onClick?.()
+    } else {
+      r.omegaY = Math.max(-5.5, Math.min(5.5, r.omegaY + (r.dragVelX / scale) * 2.2))
+      r.omegaX = Math.max(-3.8, Math.min(3.8, r.omegaX + (r.dragVelY / scale) * 1.6))
+      const rawX = (r.ptrX - r.dragStartX) / scale
+      const rawY = (r.ptrY - r.dragStartY) / scale
+      const len = Math.hypot(rawX, rawY, 0.4) || 1
+      r.waves.push({ ox: invRot3(rawX / len, rawY / len, 0.4 / len, r.angleY, r.angleX), age: 0.08 })
+    }
+  }
+
   return (
     <div
+      ref={hostRef}
       role={onClick || interactive ? 'button' : 'img'}
       tabIndex={onClick ? 0 : undefined}
       aria-label={ariaLabel}
       style={{ width: size, height: size }}
+      onPointerDown={
+        interactive
+          ? (e) => {
+              if (e.button !== 0 && e.pointerType === 'mouse') return
+              e.currentTarget.setPointerCapture(e.pointerId)
+              const rect = e.currentTarget.getBoundingClientRect()
+              const r = refs.current
+              r.ptrX = r.prevPtrX = r.dragStartX = e.clientX - rect.left
+              r.ptrY = r.prevPtrY = r.dragStartY = e.clientY - rect.top
+              r.pointerInside = true
+              r.dragging = true
+              r.dragMoved = false
+              r.dragVelX = 0
+              r.dragVelY = 0
+            }
+          : undefined
+      }
       onPointerMove={
         interactive
           ? (e) => {
               const rect = e.currentTarget.getBoundingClientRect()
-              refs.current.targetTiltY = ((e.clientX - rect.left) / rect.width - 0.5) * 1.15
-              refs.current.targetTiltX = ((e.clientY - rect.top) / rect.height - 0.5) * 0.92
+              const r = refs.current
+              r.prevPtrX = r.ptrX
+              r.prevPtrY = r.ptrY
+              r.ptrX = e.clientX - rect.left
+              r.ptrY = e.clientY - rect.top
+              r.pointerInside = true
+              if (r.dragging) {
+                r.dragVelX = r.ptrX - r.prevPtrX
+                r.dragVelY = r.ptrY - r.prevPtrY
+                if (Math.hypot(r.ptrX - r.dragStartX, r.ptrY - r.dragStartY) > 4) r.dragMoved = true
+                const scale = Math.max(1, size * 0.305)
+                r.omegaY += (r.dragVelX / scale) * 0.25
+                r.omegaX += (r.dragVelY / scale) * 0.16
+              }
             }
           : undefined
       }
+      onPointerUp={interactive ? endPointer : undefined}
+      onPointerCancel={interactive ? endPointer : undefined}
       onPointerLeave={
         interactive
           ? () => {
-              refs.current.targetTiltX = 0
-              refs.current.targetTiltY = 0
+              if (!refs.current.dragging) refs.current.pointerInside = false
             }
           : undefined
       }
-      onClick={() => {
-        if (interactive) refs.current.shockwave = 0
-        onClick?.()
-      }}
       onKeyDown={
         onClick
           ? (e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault()
-                if (interactive) refs.current.shockwave = 0
+                if (interactive) refs.current.waves.push({ ox: { x: 0, y: 0, z: 1 }, age: 0 })
                 onClick()
               }
             }
           : undefined
       }
-      className={cn('relative inline-flex shrink-0 items-center justify-center select-none', interactive && 'cursor-pointer', className)}
+      className={cn(
+        'relative inline-flex shrink-0 items-center justify-center select-none touch-none',
+        interactive && 'cursor-grab active:cursor-grabbing',
+        className,
+      )}
     >
-      <canvas ref={canvasRef} style={{ width: size, height: size }} className="block" />
+      <canvas
+        ref={canvasRef}
+        style={{
+          width: size + pad * 2,
+          height: size + pad * 2,
+          left: -pad,
+          top: -pad,
+        }}
+        className="pointer-events-none absolute block"
+      />
     </div>
   )
 }

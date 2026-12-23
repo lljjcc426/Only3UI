@@ -21,7 +21,7 @@
 - **卡片与容器**：`GlassCard`（另有 `GlassLiveCard`）、`GlassCarousel`（融合原版弹簧与景深模糊）、`GlassAccordion`（融合原版分离瓦片）、`GlassSplitPane`、`GlassDrawer`
 - **通用小组件**：`GlassMediaPlayer`、`GlassMusicMiniBar`（新增）、`GlassWeatherWidget`（新增）、`GlassStatsWidget`（新增）、`GlassCalendarWidget`（新增）、`GlassControlCenter`（新增）、`GlassNotificationStack`（新增）、`GlassPricingCard`（新增）、`GlassDateReel`（融合原版惯性滚轮 + `GlassFullDateReel`）、`GlassSkeleton` / `GlassSkeletonCard`、`GlassFloatingBar`
 - **浮层与反馈**：`GlassCommandPalette`（`⌘K`）、`GlassPopover`（另有 `GlassUnfoldPopover*`）、`GlassDropdownMenu`（居中变形下拉）、`GlassMenu`（另有 `GlassGrowMenu*` 子菜单）、`GlassTooltip`、`GlassDialog`（另有 `GlassNativeDialog*` / `createConfirm`）、`GlassToastProvider`（融合原版 `GlassToaster` 与 `gatherPage` 涟漪）、`GlassAlertBanner`、`GlassProgress`、`GlassContextRing`、`GlassBadge`、`GlassRefractiveBadge`、`GlassChip`、`GlassAvatar`
-- **动效与光学**：`GlassParticleOrb` & `GlassOrbBadge`（深海冰蓝 3D 粒子球 + 6 状态色效与动效）、`GlassTiltCard`、`GlassSwap`、`o3-stagger-in`、`o3-text-shimmer`、`GlassSvgLens`、`GlassLoupe`（封装 `samasante/liquid-glass`）
+- **动效与光学**：`GlassParticleOrb` & `GlassOrbBadge`（深海冰蓝纯球体 3D 粒子球，内核/外壳统一弹性拉伸回弹 + 6 状态色效）、`GlassTiltCard`、`GlassSwap`、`o3-stagger-in`、`o3-text-shimmer`、`GlassSvgLens`、`GlassLoupe`（封装 `samasante/liquid-glass`）
 
 ## 目录布局
 

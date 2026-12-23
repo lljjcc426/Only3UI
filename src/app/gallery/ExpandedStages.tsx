@@ -295,7 +295,7 @@ function ParticleOrbDemo() {
   return (
     <div className="flex w-full flex-col gap-3">
       <div className="relative flex h-[226px] w-full flex-col items-center justify-center overflow-hidden rounded-[18px] border border-[var(--o3-hairline)] bg-[radial-gradient(circle_at_50%_46%,#FFFFFF_0%,#E9EFF8_80%)] dark:bg-[radial-gradient(circle_at_50%_48%,#0E1D36_0%,#060A12_78%)]">
-        <GlassParticleOrb state={orbState} tone="ice" size={196} showLines={lines} />
+        <GlassParticleOrb state={orbState} tone="ice" size={180} showLines={lines} />
         <div className="absolute top-3 left-3">
           <GlassOrbBadge
             state={orbState}
@@ -316,7 +316,7 @@ function ParticleOrbDemo() {
           {lines ? '连线：开' : '连线：关'}
         </button>
         <span className="pointer-events-none absolute bottom-3 text-[10.5px] font-medium text-[#1D1D1F]/62 dark:text-white/62">
-          移动光标倾斜视角 · 点击球体触发脉冲波
+          滑过磁吸 · 单击波纹 · 拖拽弹性拉伸回弹
         </span>
       </div>
 
@@ -480,7 +480,7 @@ export function buildExpandedStages(push: (t: { title: string; kind?: 'info' | '
       verb: 'Presence',
       title: 'GlassParticleOrb & GlassOrbBadge',
       swift: '3D Fibonacci Particle Core',
-      desc: '参考贾维斯全息核的 3D 粒子球（4 层 620 粒 + 刻度轨道环 + 极向扫描光带）：默认深海冰蓝，颜色与动效随待机/聆听/思考/回应/完成/出错自动切换，支持鼠标倾斜、点击脉冲与外部 audioLevel 输入。',
+      desc: '参考贾维斯全息核的纯球体 3D 粒子球（内核与外壳共 376 粒 + 稀疏晶格连线 + 极向扫描光带）：默认深海冰蓝，颜色与动效随待机/聆听/思考/回应/完成/出错自动切换，支持悬停磁吸、单击波纹、任意方向体积守恒拉伸回弹与外部 audioLevel 输入。',
       snippet: `<GlassParticleOrb state="idle" tone="ice" size={180} />\n<GlassOrbBadge state="thinking" label="思考中" />`,
       backdrop: 'plain',
       render: () => <ParticleOrbDemo />,
